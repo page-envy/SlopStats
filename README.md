@@ -2,72 +2,109 @@
 
 **Chilis, Stews & Soups Nutrition Tracker**
 
-SlopStats is a lightweight, single-file web app that lets you combine recipe ingredients and instantly calculate accurate nutrition facts per serving or for the whole recipe. Whether you're throwing together a Sunday beef chili, a hearty stew, or a quick soup, SlopStats gives you an FDA-style Nutrition Facts label and macro breakdown in real time.
+SlopStats is a lightweight, single-file web app for combining recipe ingredients and instantly calculating FDA-style Nutrition Facts and macro breakdowns—**per serving**, for the **whole recipe**, or **by weighed serving (estimate)**. Whether you're making a Sunday beef chili, a hearty stew, or meal-prep soup, everything runs right in your browser with no build step or backend required.
 
 ---
 
 ## ✨ Features
 
-- **Multi-Source Food Search**
-  - **Built-in Local Database:** 40+ common whole foods and pantry staples with smart unit conversions (`g`, `oz`, `cup`, `tbsp`, `tsp`, `unit`).
-  - **USDA FoodData Central API:** Search hundreds of thousands of raw ingredients, meats, beans, and spices (configurable via your own free API key).
-  - **Open Food Facts API:** Search millions of packaged, canned, and jarred grocery items (no API key required).
-  - **Roomy, Expandable Results:** Filter by source (`All`, `Local`, `USDA`, `OFF`) and expand the scrollable results list up to `75vh` for easy browsing.
-- **Custom Ingredients & Label Scanner**
-  - Manually add custom ingredients with full nutrient control.
-  - Built-in **Nutrition Facts Label Scanner** interface (upload, drag & drop, or snap a photo) to auto-fill nutrition fields when connected to a Gemini Vision API key/backend.
-- **Complete Nutrition Facts Tracking**
-  - Classic **FDA-style Nutrition Facts label** with % Daily Values based on a 2,000-calorie diet.
-  - Tracks Calories, Total Fat, **Saturated Fat**, ***Trans* Fat**, **Cholesterol**, Sodium, Total Carbohydrates, Dietary Fiber, Total Sugars, and Protein.
-  - Toggle seamlessly between **Per Serving** and **Whole Recipe** views.
-- **Interactive Macro Breakdown**
-  - Live SVG donut chart and horizontal progress bars showing caloric percentages for **Protein**, **Carbs**, and **Fat**.
-- **Modern Dark Mode UI**
-  - Defaults to a sleek dark theme with a header toggle to switch between Dark and Light mode (persisted in `localStorage`).
-- **Inline Editing & Sample Recipes**
-  - Edit ingredient quantities directly in the recipe list and watch all stats update live.
-  - One-click sample recipes in the header to test the app immediately.
+### 📚 Recipe Library & Auto-Saved Drafts
+- **Save & Organize Recipes:** Store your favorite recipes in `localStorage` with categories (`Chili`, `Stew`, `Soup`, `Meal Prep`, `Other`), optional cooking notes, servings, and optional cooked pot weight.
+- **Full Library Management:** Open the **Recipe Library** drawer from the header to search by recipe name, notes, or ingredient, filter by category, load into the editor, update in place, save variations as a copy, duplicate, or delete.
+- **Auto-Saved Working Draft:** Your active recipe and ingredients are automatically saved in `localStorage`, so refreshing the page won't wipe out work in progress.
+- **JSON Backup & Transfer:** Export and import both your **saved recipes** and **saved custom ingredients** in a single `.json` file from the Recipe Library drawer.
+
+### 🔍 Multi-Source Food Search
+- **Built-in Local Database:** 40+ common whole foods and pantry staples with built-in density weights (`g`, `oz`, `cup`, `tbsp`, `tsp`, `unit`).
+- **Saved Custom Ingredients:** Your saved custom ingredients appear directly in `All` and `Local` search results with a **Custom** badge for one-click adding.
+- **USDA FoodData Central API:** Search hundreds of thousands of raw ingredients, meats, beans, and branded foods (works out of the box with `DEMO_KEY`, or configure your own free personal key).
+- **Open Food Facts API:** Powered by Open Food Facts' modern **Search-a-licious** search endpoint (with automatic fallback) for millions of packaged, canned, and jarred items—no API key required.
+- **Expandable Dropdown:** Filter by source (`All`, `Local`, `USDA`, `Open Food Facts`) and expand results up to `75vh`.
+
+### 🏷️ Custom Ingredients & AI Label Scanner
+- **Reusable Saved Custom Ingredients:** Add custom ingredients with full nutrient control and automatically save them to `localStorage` to one-click add, edit, or remove anytime.
+- **Nutrition Facts Label Scanner:** Upload a photo, drag & drop, snap a picture, or **paste directly from your clipboard** (`⌘V` / `Ctrl+V` or the **Paste Image** button).
+- **Expandable Label Preview:** Click the thumbnail or **View full image** to inspect the label full-size while entering or verifying nutrition values.
+- **Gemini Vision Auto-Fill:** When a Gemini API key is configured in Settings, the scanner compresses oversized screenshots, reads every row of the FDA label, and automatically falls back across available Gemini Flash models with timeout and cancel support.
+
+### ⚖️ Unit Conversions (Exact + AI Culinary Weights)
+- Convert any added ingredient (database or custom) directly from the ingredient list via the **`⇄`** convert button.
+- **Mass Units:** `g`, `oz`, `lb`, `kg`
+- **Volume Units:** `cup`, `tbsp`, `tsp`, `fl oz`, `ml`, `L`
+- **Exact Math:** Instant deterministic conversion for Mass ↔ Mass and Volume ↔ Volume.
+- **AI Culinary Weight Lookup:** For Volume ↔ Mass or piece/serving conversions (e.g., *1 cup shredded cheddar → grams* or *1 tbsp olive oil → grams*), SlopStats uses built-in local food densities or consults Gemini AI for typical culinary weights—caching results in `localStorage` for instant reuse and scaling custom ingredient nutrition cleanly.
+
+### 📊 Nutrition Facts & Weighed Serving Estimates
+- **FDA-Style Nutrition Facts Label:** Displays % Daily Values based on a 2,000-calorie diet for Calories, Total Fat, **Saturated Fat**, ***Trans* Fat**, **Cholesterol**, Sodium, Total Carbohydrates, Dietary Fiber, Total Sugars, and Protein.
+- **Three View Modes:**
+  - **Per Serving** — divides total nutrition by the number of servings.
+  - **Whole Recipe** — shows totals for the entire pot.
+  - **By Weight (Estimate)** — enter your weighed bowl (`g` or `oz`) and optionally your finished **Cooked Pot Weight** (to account for moisture loss while simmering) to calculate clearly labeled **estimated** nutrition facts for your exact portion.
+- **Interactive Macro Breakdown:** Live SVG donut chart and horizontal progress bars showing caloric percentages for **Protein**, **Carbs**, and **Fat**.
+
+### 🌙 Modern Responsive UI
+- Dark mode by default with a Dark/Light theme toggle (persisted in `localStorage`).
+- Mobile-friendly layout with home-screen web app icon and metadata.
+- Clean blank startup canvas with optional quick sample recipes (`Berry Smoothie`, `Avocado Toast & Eggs`) in the header.
 
 ---
 
 ## 🚀 Getting Started
 
-SlopStats is a completely self-contained HTML file with no build step, bundler, or backend required.
+SlopStats is a single, self-contained HTML file with no build step, bundler, or backend required.
 
 ### Run Locally
-1. Download `index.html` from this repository.
-2. Double-click `index.html` to open it in any modern web browser.
+1. Clone or download this repository.
+2. Open `index.html` in any modern web browser.
 
 ### Deploy on GitHub Pages
-1. Upload `index.html` to a **public** GitHub repository (make sure no personal API keys are hardcoded in the file).
+1. Push `index.html` to a **public** GitHub repository (no personal API keys are stored in the file).
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment → Branch**, select **`main`** and `/ (root)`, then click **Save**.
-4. Wait 1–2 minutes for GitHub to publish your live URL (`https://<your-username>.github.io/<repo-name>/`).
+4. Wait 1–2 minutes for GitHub Pages to publish your site (`https://<your-username>.github.io/<repo-name>/`).
 
 ---
 
 ## 🔑 API Configuration (Privacy-Safe)
 
+Click the **Settings (Gear Icon)** in the top-right header to configure optional API keys. All keys are stored privately in your browser's **`localStorage`** and never committed to GitHub.
+
+### Gemini API Key (AI Label Scanner & AI Unit Conversions)
+- Grab a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and paste it under **Gemini API Key** in Settings.
+- Powers automatic Nutrition Facts label scanning and AI culinary weight estimates for volume ↔ mass conversions.
+- Without a key, all other features still work (pasted/uploaded label images still display in an expandable preview for manual entry, and same-dimension / built-in density unit conversions still work offline).
+
 ### USDA FoodData Central (Optional)
-- By default, the app uses USDA's built-in **`DEMO_KEY`**, which works out of the box with lower hourly rate limits.
-- For higher limits, grab a free personal key at [fdc.nal.usda.gov/api-key-signup](https://fdc.nal.usda.gov/api-key-signup.html).
-- Click the **Settings (Gear Icon)** in the top-right header of SlopStats and paste your key there. It is stored privately in your browser's **`localStorage`** and never committed to GitHub.
+- Defaults to USDA's **`DEMO_KEY`**, which works immediately with lower hourly rate limits.
+- For higher limits, get a free personal key at [fdc.nal.usda.gov/api-key-signup](https://fdc.nal.usda.gov/api-key-signup.html) and paste it under **USDA FoodData Central API Key** in Settings.
 
 ### Open Food Facts
 - Completely free and open-source—no API key required.
 
-### Nutrition Facts Label Scanner Note
-- The AI label scanner uses the Gemini Vision API (`gemini-3-flash-preview`). Because static sites like GitHub Pages cannot safely store private API keys in frontend code, the scanner requires wiring up your own backend proxy or API key if you want to enable it on a public deployment. All other features work immediately out of the box.
+---
+
+## 💾 Data Storage & Privacy
+
+All user data stays locally in your browser's `localStorage` (no account or external database required):
+- `slopstats-recipe-library` — saved recipes
+- `slopstats-custom-ingredients` — saved reusable custom ingredients
+- `slopstats-current-draft` — auto-saved active recipe editor state
+- `slopstats-ai-unit-weights` — cached AI culinary weight conversions
+- `slopstats-usda-api-key` / `slopstats-gemini-api-key` — your personal API keys
+- `slopstats-theme` — Dark/Light mode preference
+
+Use **Recipe Library → Export / Import** anytime to back up or transfer your recipes and custom ingredients between browsers or devices.
 
 ---
 
 ## 🛠️ Built With
 
 - **HTML5 & Vanilla JavaScript** (Single-file architecture)
-- **Tailwind CSS** (CDN with dark mode class strategy)
+- **Tailwind CSS** (CDN with class-based dark mode)
 - **Lucide Icons**
+- **Google Gemini API** (Label Scanner & Culinary Unit Conversions)
 - **USDA FoodData Central API**
-- **Open Food Facts API**
+- **Open Food Facts API** (Search-a-licious)
 
 ---
 
