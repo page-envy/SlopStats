@@ -1,0 +1,2 @@
+# SlopStats
+Food recipe calculator
