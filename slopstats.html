@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlopStats — Chilis, Stews &amp; Soups Nutrition Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Classic FDA Nutrition Facts Label Styling (Light & Dark Mode) */
+    .fda-label {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      border: 2px solid #0f172a;
+      background: #ffffff;
+      color: #0f172a;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark .fda-label {
+      border-color: #94a3b8;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .fda-thick-bar {
+      height: 10px;
+      background-color: #0f172a;
+    }
+    html.dark .fda-thick-bar {
+      background-color: #f8fafc;
+    }
+    .fda-medium-bar {
+      height: 5px;
+      background-color: #0f172a;
+    }
+    html.dark .fda-medium-bar {
+      background-color: #e2e8f0;
+    }
+    .fda-thin-bar {
+      height: 1px;
+      background-color: #334155;
+    }
+    html.dark .fda-thin-bar {
+      background-color: #64748b;
+    }
+
+    /* Custom sleek scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    html.dark ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Dedicated scrollbar styling for search dropdown */
+    #search-dropdown::-webkit-scrollbar {
+      width: 8px;
+    }
+    #search-dropdown::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    html.dark #search-dropdown::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    /* Smooth SVG donut transitions */
+    .donut-segment {
+      transition: stroke-dasharray 0.45s cubic-bezier(0.4, 0, 0.2, 1), stroke-dashoffset 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Hide number input arrows for cleaner look where desired */
+    input[type="number"].no-spinner::-webkit-inner-spin-button,
+    input[type="number"].no-spinner::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"].no-spinner {
+      -moz-appearance: textfield;
+    }
+
+    /* Scanning laser animation for label scanner */
+    @keyframes scanLine {
+      0% { top: 0%; opacity: 0.9; }
+      50% { top: 96%; opacity: 1; }
+      100% { top: 0%; opacity: 0.9; }
+    }
+    .scanner-laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #10b981, #34d399, #10b981, transparent);
+      box-shadow: 0 0 12px 2px rgba(16, 185, 129, 0.75);
+      animation: scanLine 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-[#0b1120] text-slate-800 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-100 dark:selection:bg-emerald-900/60 selection:text-emerald-900 dark:selection:text-emerald-100 transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/30">
+          <i data-lucide="soup" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 dark:text-white leading-tight tracking-tight">SlopStats</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Chilis, Stews &amp; Soups Nutrition Tracker</p>
+        </div>
+      </div>
+
+      <!-- Sample Recipes Quick Actions, Settings & Theme Toggle -->
+      <div class="flex items-center gap-2 overflow-x-auto py-1">
+        <span class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider hidden md:inline mr-1">Samples:</span>
+        <button onclick="loadSampleRecipe('chicken_bowl')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-200 dark:hover:border-emerald-700/60 transition-colors cursor-pointer">
+          Chicken Quinoa Bowl
+        </button>
+        <button onclick="loadSampleRecipe('berry_smoothie')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-200 dark:hover:border-emerald-700/60 transition-colors cursor-pointer">
+          Berry Smoothie
+        </button>
+        <button onclick="loadSampleRecipe('avocado_toast')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-200 dark:hover:border-emerald-700/60 transition-colors cursor-pointer">
+          Avocado Toast &amp; Eggs
+        </button>
+        <div class="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1 shrink-0"></div>
+        <button
+          type="button"
+          onclick="openSettingsModal()"
+          id="settings-btn"
+          aria-label="API Settings"
+          title="USDA API Settings"
+          class="shrink-0 w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button
+          type="button"
+          onclick="toggleTheme()"
+          id="theme-toggle-btn"
+          aria-label="Toggle dark/light mode"
+          title="Toggle dark/light mode"
+          class="shrink-0 w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-400 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN (7 cols on desktop): Setup, Add Ingredient, Ingredient List -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- 1. Recipe Setup Card -->
+        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row gap-4 sm:items-end justify-between">
+            <div class="flex-1">
+              <label for="recipe-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Recipe Name
+              </label>
+              <input
+                type="text"
+                id="recipe-name"
+                value="My Homemade Slop"
+                placeholder="e.g., Sunday Beef & Bean Chili"
+                class="w-full text-lg font-semibold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              />
+            </div>
+
+            <div class="shrink-0">
+              <label for="servings-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Servings
+              </label>
+              <div class="flex items-center bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-1">
+                <button
+                  type="button"
+                  onclick="adjustServings(-1)"
+                  aria-label="Decrease servings"
+                  class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 hover:shadow-xs transition-all cursor-pointer"
+                >
+                  <i data-lucide="minus" class="w-4 h-4"></i>
+                </button>
+                <input
+                  type="number"
+                  id="servings-input"
+                  value="2"
+                  min="1"
+                  max="100"
+                  step="1"
+                  oninput="updateServings(this.value)"
+                  class="no-spinner w-12 text-center font-bold text-slate-900 dark:text-white bg-transparent focus:outline-none text-base"
+                />
+                <button
+                  type="button"
+                  onclick="adjustServings(1)"
+                  aria-label="Increase servings"
+                  class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 hover:shadow-xs transition-all cursor-pointer"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Add Ingredients Panel -->
+        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+          <!-- Mode Tabs -->
+          <div class="flex border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60">
+            <button
+              id="tab-database"
+              onclick="switchAddMode('database')"
+              class="flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-white dark:bg-slate-800/90 transition-colors cursor-pointer"
+            >
+              <i data-lucide="search" class="w-4 h-4"></i>
+              Search Food Database
+            </button>
+            <button
+              id="tab-custom"
+              onclick="switchAddMode('custom')"
+              class="flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              Custom Ingredient
+            </button>
+          </div>
+
+          <!-- Database Search Form -->
+          <div id="panel-database" class="p-5 sm:p-6 space-y-4">
+            <!-- Source Filter Chips -->
+            <div class="flex flex-wrap items-center gap-1.5" id="source-filter-chips">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">Source:</span>
+              <button
+                type="button"
+                data-source="all"
+                onclick="setSearchSource('all')"
+                class="source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white border border-emerald-600 shadow-xs cursor-pointer"
+              >
+                All (Local + APIs)
+              </button>
+              <button
+                type="button"
+                data-source="local"
+                onclick="setSearchSource('local')"
+                class="source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 cursor-pointer"
+              >
+                Local
+              </button>
+              <button
+                type="button"
+                data-source="usda"
+                onclick="setSearchSource('usda')"
+                class="source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-blue-400 cursor-pointer"
+              >
+                USDA
+              </button>
+              <button
+                type="button"
+                data-source="off"
+                onclick="setSearchSource('off')"
+                class="source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-amber-400 cursor-pointer"
+              >
+                Open Food Facts
+              </button>
+            </div>
+
+            <div class="relative">
+              <label for="ingredient-search" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Find Ingredient
+              </label>
+              <div class="flex gap-2">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input
+                    type="text"
+                    id="ingredient-search"
+                    placeholder="Search chicken, diced tomatoes, kidney beans, broth..."
+                    autocomplete="off"
+                    onfocus="openDropdown()"
+                    oninput="handleSearchInput(this.value)"
+                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); triggerLiveSearch(true); }"
+                    class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  />
+                  <button
+                    type="button"
+                    id="clear-search-btn"
+                    onclick="clearSearch()"
+                    class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  id="live-search-btn"
+                  onclick="triggerLiveSearch(true)"
+                  class="shrink-0 px-4 py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 active:scale-[0.98] text-white text-sm font-semibold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <i data-lucide="search" class="w-4 h-4" id="live-search-btn-icon"></i>
+                  <span class="hidden sm:inline">Search</span>
+                </button>
+              </div>
+
+              <!-- Search Results Dropdown (Roomy, Scrollable, Expandable up to 75vh) -->
+              <div
+                id="search-dropdown"
+                class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl max-h-[420px] sm:max-h-[500px] overflow-y-auto z-20 transition-all duration-200"
+              >
+                <!-- Populated dynamically via JS with sticky header + results -->
+              </div>
+            </div>
+
+            <!-- Selected Food Quick Preview -->
+            <div id="selected-food-preview" class="hidden rounded-xl bg-emerald-50/70 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="preview-source-badge" class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60">Local</span>
+                <span id="preview-name" class="font-semibold text-emerald-950 dark:text-emerald-200 truncate"></span>
+                <span id="preview-category" class="text-emerald-700/80 dark:text-emerald-400/80 hidden sm:inline truncate"></span>
+              </div>
+              <span id="preview-stats" class="text-emerald-800 dark:text-emerald-300 font-medium shrink-0"></span>
+            </div>
+
+            <!-- Quantity, Unit & Add Button -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
+              <div class="sm:col-span-4">
+                <label for="food-qty" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Quantity
+                </label>
+                <input
+                  type="number"
+                  id="food-qty"
+                  value="100"
+                  min="0.01"
+                  step="any"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="food-unit" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Unit
+                </label>
+                <select
+                  id="food-unit"
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 cursor-pointer"
+                >
+                  <option value="g">grams (g)</option>
+                  <option value="oz">ounces (oz)</option>
+                  <option value="cup">cups</option>
+                  <option value="tbsp">tablespoons (tbsp)</option>
+                  <option value="tsp">teaspoons (tsp)</option>
+                  <option value="unit">pieces / units</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4 flex items-end">
+                <button
+                  type="button"
+                  onclick="addDatabaseIngredient()"
+                  class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm rounded-xl shadow-sm shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  Add to Recipe
+                </button>
+              </div>
+            </div>
+            <p id="db-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+              <span id="db-error-text"></span>
+            </p>
+          </div>
+
+          <!-- Custom Ingredient Form -->
+          <div id="panel-custom" class="hidden p-5 sm:p-6 space-y-4">
+            <!-- AI Nutrition Label Scanner -->
+            <div class="rounded-xl border border-dashed border-emerald-300 dark:border-emerald-700/80 bg-emerald-50/40 dark:bg-emerald-950/30 p-4 transition-colors" id="scanner-dropzone">
+              <input
+                type="file"
+                id="label-file-input"
+                accept="image/*"
+                capture="environment"
+                class="hidden"
+                onchange="handleLabelFileSelect(event)"
+              />
+
+              <!-- Idle / Upload Prompt -->
+              <div id="scanner-idle" class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 mx-auto sm:mx-0">
+                    <i data-lucide="scan-line" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Scan a Nutrition Facts Label</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Upload a photo, drag &amp; drop, or snap a picture to auto-fill all fields below.</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="triggerLabelUpload()"
+                  class="shrink-0 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold rounded-lg shadow-sm shadow-emerald-600/20 flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  Scan Label
+                </button>
+              </div>
+
+              <!-- Preview & Scanning State -->
+              <div id="scanner-preview-wrap" class="hidden space-y-3">
+                <div class="flex items-start gap-3">
+                  <div class="relative w-20 h-20 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 shrink-0">
+                    <img id="scanner-preview-img" src="" alt="Nutrition Label Preview" class="w-full h-full object-cover opacity-95" />
+                    <div id="scanner-laser-overlay" class="hidden absolute inset-0 bg-emerald-950/35">
+                      <div class="scanner-laser"></div>
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span id="scanner-status-title" class="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                        <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+                        Analyzing label with AI...
+                      </span>
+                      <button
+                        type="button"
+                        onclick="resetScanner()"
+                        class="text-xs font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                        title="Remove image"
+                      >
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                    <p id="scanner-status-desc" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                      Reading serving size, calories, fats, cholesterol, carbs, fiber, sugar, sodium, and protein.
+                    </p>
+                    <div class="mt-2 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onclick="triggerLabelUpload()"
+                        class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 underline cursor-pointer"
+                      >
+                        Upload another photo
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scanner Error -->
+              <p id="scanner-error" class="hidden mt-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 rounded-lg px-3 py-2">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="scanner-error-text"></span>
+              </p>
+
+              <!-- Success Verification Note -->
+              <p id="scanner-verify-note" class="hidden mt-2.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 bg-emerald-100/70 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800/70 rounded-lg px-3 py-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                Fields auto-filled! Please double-check the scanned values below before adding to your recipe.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-6">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Ingredient Name *</label>
+                <input type="text" id="custom-name" placeholder="e.g., Canned Fire-Roasted Tomatoes" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Qty</label>
+                <input type="number" id="custom-qty" value="1" min="0.01" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Unit</label>
+                <input type="text" id="custom-unit" value="serving" placeholder="can, scoop, slice..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Nutrition for the total quantity entered above</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Calories (kcal)</label>
+                  <input type="number" id="custom-cal" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Protein (g)</label>
+                  <input type="number" id="custom-protein" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Carbs (g)</label>
+                  <input type="number" id="custom-carbs" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Fat (g)</label>
+                  <input type="number" id="custom-fat" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Saturated Fat (g)</label>
+                  <input type="number" id="custom-satfat" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Trans Fat (g)</label>
+                  <input type="number" id="custom-transfat" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Cholesterol (mg)</label>
+                  <input type="number" id="custom-cholesterol" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Fiber (g)</label>
+                  <input type="number" id="custom-fiber" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Sugar (g)</label>
+                  <input type="number" id="custom-sugar" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div class="col-span-2 sm:col-span-2">
+                  <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Sodium (mg)</label>
+                  <input type="number" id="custom-sodium" value="0" min="0" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <p id="custom-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></p>
+              <button
+                type="button"
+                onclick="addCustomIngredient()"
+                class="ml-auto py-2.5 px-5 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm rounded-xl shadow-sm shadow-emerald-600/20 flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Custom Ingredient
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Ingredient List Card -->
+        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-700/80 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Ingredients</h2>
+              <span id="ingredient-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">0</span>
+            </div>
+            <button
+              type="button"
+              id="clear-all-btn"
+              onclick="clearAllIngredients()"
+              class="hidden text-xs font-medium text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              Clear All
+            </button>
+          </div>
+
+          <div id="ingredient-list-container" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+            <!-- Empty state or rows rendered dynamically -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols on desktop): Macro Breakdown & FDA Nutrition Facts Label -->
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+
+        <!-- View Mode Toggle (Per Serving vs Whole Recipe) -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-1.5 flex items-center gap-1">
+          <button
+            id="toggle-serving"
+            onclick="setViewMode('serving')"
+            class="flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-xs cursor-pointer"
+          >
+            Per Serving
+          </button>
+          <button
+            id="toggle-total"
+            onclick="setViewMode('total')"
+            class="flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60 cursor-pointer"
+          >
+            Whole Recipe
+          </button>
+        </div>
+
+        <!-- 5. Visual Macro Breakdown Card -->
+        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Macro Breakdown</h2>
+            <span id="macro-mode-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/70">
+              Per Serving
+            </span>
+          </div>
+
+          <div class="flex items-center gap-6">
+            <!-- SVG Donut Chart -->
+            <div class="relative w-32 h-32 shrink-0">
+              <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                <!-- Background Ring -->
+                <circle cx="18" cy="18" r="15.91549430918954" fill="transparent" class="stroke-slate-100 dark:stroke-slate-700" stroke-width="3.6"></circle>
+                <!-- Protein Segment (Emerald) -->
+                <circle id="donut-protein" class="donut-segment" cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#10b981" stroke-width="3.6" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                <!-- Carbs Segment (Blue) -->
+                <circle id="donut-carbs" class="donut-segment" cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#3b82f6" stroke-width="3.6" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                <!-- Fat Segment (Amber) -->
+                <circle id="donut-fat" class="donut-segment" cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#f59e0b" stroke-width="3.6" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span id="donut-cal" class="text-xl font-extrabold text-slate-900 dark:text-white leading-none">0</span>
+                <span class="text-[10px] font-semibold text-slate-400 dark:text-slate-400 uppercase tracking-wider mt-0.5">kcal</span>
+              </div>
+            </div>
+
+            <!-- Horizontal Bars & Percentages -->
+            <div class="flex-1 space-y-3 min-w-0">
+              <!-- Protein -->
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Protein
+                  </span>
+                  <span class="font-bold text-slate-900 dark:text-white"><span id="bar-protein-g">0</span>g <span id="bar-protein-pct" class="text-slate-400 font-medium">(0%)</span></span>
+                </div>
+                <div class="h-2 bg-slate-100 dark:bg-slate-700/80 rounded-full overflow-hidden">
+                  <div id="bar-protein-fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Carbs -->
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Carbs
+                  </span>
+                  <span class="font-bold text-slate-900 dark:text-white"><span id="bar-carbs-g">0</span>g <span id="bar-carbs-pct" class="text-slate-400 font-medium">(0%)</span></span>
+                </div>
+                <div class="h-2 bg-slate-100 dark:bg-slate-700/80 rounded-full overflow-hidden">
+                  <div id="bar-carbs-fill" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Fat -->
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Fat
+                  </span>
+                  <span class="font-bold text-slate-900 dark:text-white"><span id="bar-fat-g">0</span>g <span id="bar-fat-pct" class="text-slate-400 font-medium">(0%)</span></span>
+                </div>
+                <div class="h-2 bg-slate-100 dark:bg-slate-700/80 rounded-full overflow-hidden">
+                  <div id="bar-fat-fill" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Live FDA-Style Nutrition Facts Label -->
+        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 flex justify-center">
+          <div class="fda-label w-full max-w-[340px] p-3 leading-snug rounded-md">
+            <h2 class="text-[28px] font-black tracking-tight leading-none mb-0.5">Nutrition Facts</h2>
+            <div class="fda-thin-bar my-1"></div>
+
+            <div class="text-[14px] font-medium" id="fda-servings-text">2 servings per recipe</div>
+            <div class="flex justify-between items-baseline text-[16px] font-extrabold leading-tight">
+              <span>Serving size</span>
+              <span id="fda-serving-size">1 serving</span>
+            </div>
+
+            <div class="fda-thick-bar my-1.5"></div>
+
+            <div class="flex justify-between items-end">
+              <div>
+                <div class="text-[12px] font-extrabold">Amount per <span id="fda-amount-label">serving</span></div>
+                <div class="text-[24px] font-black leading-none">Calories</div>
+              </div>
+              <div id="fda-calories" class="text-[40px] font-black leading-none tracking-tight">0</div>
+            </div>
+
+            <div class="fda-medium-bar my-1.5"></div>
+
+            <div class="text-right text-[12px] font-extrabold border-b border-slate-700 dark:border-slate-500 pb-0.5">% Daily Value*</div>
+
+            <!-- Total Fat -->
+            <div class="flex justify-between items-center py-1 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+              <span><strong class="font-extrabold">Total Fat</strong> <span id="fda-fat">0g</span></span>
+              <strong id="fda-fat-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Saturated Fat -->
+            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+              <span>Saturated Fat <span id="fda-satfat">0g</span></span>
+              <strong id="fda-satfat-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Trans Fat -->
+            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+              <span><em class="italic">Trans</em> Fat <span id="fda-transfat">0g</span></span>
+              <span></span>
+            </div>
+
+            <!-- Cholesterol -->
+            <div class="flex justify-between items-center py-1 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+              <span><strong class="font-extrabold">Cholesterol</strong> <span id="fda-cholesterol">0mg</span></span>
+              <strong id="fda-cholesterol-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Sodium -->
+            <div class="flex justify-between items-center py-1 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+              <span><strong class="font-extrabold">Sodium</strong> <span id="fda-sodium">0mg</span></span>
+              <strong id="fda-sodium-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Total Carbohydrate -->
+            <div class="flex justify-between items-center py-1 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+              <span><strong class="font-extrabold">Total Carbohydrate</strong> <span id="fda-carbs">0g</span></span>
+              <strong id="fda-carbs-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Dietary Fiber -->
+            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+              <span>Dietary Fiber <span id="fda-fiber">0g</span></span>
+              <strong id="fda-fiber-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Total Sugars -->
+            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+              <span>Total Sugars <span id="fda-sugar">0g</span></span>
+              <span></span>
+            </div>
+
+            <!-- Protein -->
+            <div class="flex justify-between items-center py-1 text-[14px]">
+              <span><strong class="font-extrabold">Protein</strong> <span id="fda-protein">0g</span></span>
+              <strong id="fda-protein-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <div class="fda-thick-bar my-1"></div>
+
+            <p class="text-[10.5px] leading-tight text-slate-700 dark:text-slate-400 mt-1.5">
+              * The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-5 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 mt-8">
+    SlopStats &bull; Nutrition facts for your Slop. Powered by built-in references, USDA FoodData Central, &amp; Open Food Facts.
+  </footer>
+
+  <!-- Settings Modal (USDA API Key) -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Database API Settings</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Configure your live food search sources</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeSettingsModal()"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="usda-api-key-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            USDA FoodData Central API Key
+          </label>
+          <input
+            type="text"
+            id="usda-api-key-input"
+            placeholder="Paste your api.data.gov key"
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+          />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Pre-configured with your personal key so live USDA search works right away. Saved privately in your browser's <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">localStorage</code>.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 p-3 flex items-start gap-2.5">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+          <p class="text-[11px] text-amber-900 dark:text-amber-200/90 leading-relaxed">
+            <strong>Open Food Facts</strong> is completely open and requires no API key. Both APIs normalize nutrition data to per 100g.
+          </p>
+        </div>
+
+        <div id="settings-saved-msg" class="hidden text-xs font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          Settings saved!
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onclick="resetUsdaApiKey()"
+          class="text-xs font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
+        >
+          Reset to Default
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="closeSettingsModal()"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onclick="saveUsdaApiKey()"
+            class="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/20 transition-colors cursor-pointer"
+          >
+            Save Key
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_USDA_API_KEY = 'nHNQ7Hz6L7M6MFHPc9RLHHCrNjthb6BjqK7knKpb';
+
+    /**
+     * Built-in Food Database (per 100g)
+     * Includes smart conversion weights (g) for common units: cup, tbsp, tsp, unit
+     */
+    const FOOD_DATABASE = [
+      // Proteins
+      { id: 'chicken_breast', name: 'Chicken Breast (cooked, skinless)', category: 'Protein', cal: 165, p: 31, c: 0, f: 3.6, satFat: 1.0, transFat: 0, cholesterol: 85, fib: 0, sug: 0, sod: 74, w: { cup: 140, tbsp: 9, tsp: 3, unit: 174 } },
+      { id: 'salmon', name: 'Salmon Fillet (cooked)', category: 'Protein', cal: 206, p: 22.1, c: 0, f: 12.4, satFat: 2.5, transFat: 0, cholesterol: 63, fib: 0, sug: 0, sod: 61, w: { cup: 155, tbsp: 10, tsp: 3, unit: 150 } },
+      { id: 'ground_beef', name: 'Ground Beef (90% lean, cooked)', category: 'Protein', cal: 217, p: 26.1, c: 0, f: 11.8, satFat: 4.6, transFat: 0.5, cholesterol: 84, fib: 0, sug: 0, sod: 66, w: { cup: 140, tbsp: 9, tsp: 3, unit: 113 } },
+      { id: 'eggs', name: 'Egg (whole, large)', category: 'Protein', cal: 143, p: 12.6, c: 0.7, f: 9.5, satFat: 3.1, transFat: 0, cholesterol: 372, fib: 0, sug: 0.4, sod: 142, w: { cup: 243, tbsp: 15, tsp: 5, unit: 50 } },
+      { id: 'egg_whites', name: 'Egg Whites', category: 'Protein', cal: 52, p: 10.9, c: 0.7, f: 0.2, satFat: 0, transFat: 0, cholesterol: 0, fib: 0, sug: 0.7, sod: 166, w: { cup: 243, tbsp: 15, tsp: 5, unit: 33 } },
+      { id: 'tofu', name: 'Tofu (firm)', category: 'Protein', cal: 144, p: 15.8, c: 2.8, f: 8.7, satFat: 1.3, transFat: 0, cholesterol: 0, fib: 2.3, sug: 0.6, sod: 14, w: { cup: 252, tbsp: 16, tsp: 5, unit: 85 } },
+      { id: 'black_beans', name: 'Black Beans (cooked)', category: 'Legumes', cal: 132, p: 8.9, c: 23.7, f: 0.5, satFat: 0.1, transFat: 0, cholesterol: 0, fib: 8.7, sug: 0.3, sod: 1, w: { cup: 172, tbsp: 11, tsp: 3.5, unit: 172 } },
+      { id: 'chickpeas', name: 'Chickpeas (cooked)', category: 'Legumes', cal: 164, p: 8.9, c: 27.4, f: 2.6, satFat: 0.3, transFat: 0, cholesterol: 0, fib: 7.6, sug: 4.8, sod: 7, w: { cup: 164, tbsp: 10, tsp: 3.5, unit: 164 } },
+
+      // Grains & Carbs
+      { id: 'white_rice', name: 'White Rice (cooked)', category: 'Grains', cal: 130, p: 2.7, c: 28.2, f: 0.3, satFat: 0.1, transFat: 0, cholesterol: 0, fib: 0.4, sug: 0.1, sod: 1, w: { cup: 158, tbsp: 10, tsp: 3.3, unit: 158 } },
+      { id: 'brown_rice', name: 'Brown Rice (cooked)', category: 'Grains', cal: 112, p: 2.6, c: 23.5, f: 0.9, satFat: 0.2, transFat: 0, cholesterol: 0, fib: 1.8, sug: 0.4, sod: 5, w: { cup: 195, tbsp: 12, tsp: 4, unit: 195 } },
+      { id: 'quinoa', name: 'Quinoa (cooked)', category: 'Grains', cal: 120, p: 4.4, c: 21.3, f: 1.9, satFat: 0.2, transFat: 0, cholesterol: 0, fib: 2.8, sug: 0.9, sod: 7, w: { cup: 185, tbsp: 12, tsp: 4, unit: 185 } },
+      { id: 'oats', name: 'Rolled Oats (dry)', category: 'Grains', cal: 389, p: 16.9, c: 66.3, f: 6.9, satFat: 1.2, transFat: 0, cholesterol: 0, fib: 10.6, sug: 0, sod: 2, w: { cup: 81, tbsp: 5, tsp: 1.7, unit: 40 } },
+      { id: 'pasta', name: 'Pasta (cooked)', category: 'Grains', cal: 158, p: 5.8, c: 30.9, f: 0.9, satFat: 0.2, transFat: 0, cholesterol: 0, fib: 1.8, sug: 0.6, sod: 1, w: { cup: 140, tbsp: 9, tsp: 3, unit: 140 } },
+      { id: 'whole_wheat_bread', name: 'Whole Wheat Bread', category: 'Grains', cal: 247, p: 13, c: 41.3, f: 3.4, satFat: 0.7, transFat: 0, cholesterol: 0, fib: 6.8, sug: 5.6, sod: 400, w: { cup: 60, tbsp: 4, tsp: 1.3, unit: 32 } },
+      { id: 'sourdough_bread', name: 'Sourdough Bread', category: 'Grains', cal: 274, p: 10.8, c: 51.9, f: 2.4, satFat: 0.5, transFat: 0, cholesterol: 0, fib: 2.2, sug: 1.5, sod: 520, w: { cup: 60, tbsp: 4, tsp: 1.3, unit: 50 } },
+      { id: 'potatoes', name: 'Potatoes (baked/boiled)', category: 'Starch', cal: 87, p: 1.9, c: 20.1, f: 0.1, satFat: 0, transFat: 0, cholesterol: 0, fib: 1.8, sug: 0.9, sod: 4, w: { cup: 156, tbsp: 10, tsp: 3.2, unit: 173 } },
+      { id: 'sweet_potatoes', name: 'Sweet Potato (baked)', category: 'Starch', cal: 90, p: 2, c: 20.7, f: 0.2, satFat: 0, transFat: 0, cholesterol: 0, fib: 3.3, sug: 6.5, sod: 36, w: { cup: 200, tbsp: 12.5, tsp: 4, unit: 130 } },
+      { id: 'flour', name: 'All-Purpose Flour', category: 'Pantry', cal: 364, p: 10.3, c: 76.3, f: 1, satFat: 0.2, transFat: 0, cholesterol: 0, fib: 2.7, sug: 0.3, sod: 2, w: { cup: 120, tbsp: 7.5, tsp: 2.5, unit: 120 } },
+
+      // Fats & Oils
+      { id: 'olive_oil', name: 'Olive Oil', category: 'Fats & Oils', cal: 884, p: 0, c: 0, f: 100, satFat: 13.8, transFat: 0, cholesterol: 0, fib: 0, sug: 0, sod: 2, w: { cup: 216, tbsp: 13.5, tsp: 4.5, unit: 13.5 } },
+      { id: 'butter', name: 'Butter (unsalted)', category: 'Fats & Oils', cal: 717, p: 0.9, c: 0.1, f: 81.1, satFat: 51.4, transFat: 3.3, cholesterol: 215, fib: 0, sug: 0.1, sod: 11, w: { cup: 227, tbsp: 14.2, tsp: 4.7, unit: 14.2 } },
+      { id: 'avocado', name: 'Avocado', category: 'Fats & Oils', cal: 160, p: 2, c: 8.5, f: 14.7, satFat: 2.1, transFat: 0, cholesterol: 0, fib: 6.7, sug: 0.7, sod: 7, w: { cup: 150, tbsp: 9.4, tsp: 3.1, unit: 150 } },
+      { id: 'almonds', name: 'Almonds (raw)', category: 'Nuts & Seeds', cal: 579, p: 21.2, c: 21.6, f: 49.9, satFat: 3.8, transFat: 0, cholesterol: 0, fib: 12.5, sug: 4.4, sod: 1, w: { cup: 143, tbsp: 9, tsp: 3, unit: 1.2 } },
+      { id: 'peanut_butter', name: 'Peanut Butter', category: 'Nuts & Seeds', cal: 588, p: 25.1, c: 20, f: 50.4, satFat: 10.3, transFat: 0, cholesterol: 0, fib: 6, sug: 9.2, sod: 429, w: { cup: 258, tbsp: 16, tsp: 5.3, unit: 32 } },
+      { id: 'chia_seeds', name: 'Chia Seeds', category: 'Nuts & Seeds', cal: 486, p: 16.5, c: 42.1, f: 30.7, satFat: 3.3, transFat: 0.1, cholesterol: 0, fib: 34.4, sug: 0, sod: 16, w: { cup: 168, tbsp: 12, tsp: 4, unit: 12 } },
+
+      // Vegetables
+      { id: 'spinach', name: 'Spinach (raw)', category: 'Vegetables', cal: 23, p: 2.9, c: 3.6, f: 0.4, satFat: 0.1, transFat: 0, cholesterol: 0, fib: 2.2, sug: 0.4, sod: 79, w: { cup: 30, tbsp: 2, tsp: 0.6, unit: 30 } },
+      { id: 'broccoli', name: 'Broccoli (raw/steamed)', category: 'Vegetables', cal: 34, p: 2.8, c: 6.6, f: 0.4, satFat: 0, transFat: 0, cholesterol: 0, fib: 2.6, sug: 1.7, sod: 33, w: { cup: 91, tbsp: 6, tsp: 2, unit: 150 } },
+      { id: 'carrots', name: 'Carrots', category: 'Vegetables', cal: 41, p: 0.9, c: 9.6, f: 0.2, satFat: 0, transFat: 0, cholesterol: 0, fib: 2.8, sug: 4.7, sod: 69, w: { cup: 128, tbsp: 8, tsp: 2.7, unit: 61 } },
+      { id: 'tomatoes', name: 'Tomatoes (fresh)', category: 'Vegetables', cal: 18, p: 0.9, c: 3.9, f: 0.2, satFat: 0, transFat: 0, cholesterol: 0, fib: 1.2, sug: 2.6, sod: 5, w: { cup: 180, tbsp: 11, tsp: 3.7, unit: 123 } },
+      { id: 'garlic', name: 'Garlic (raw)', category: 'Vegetables', cal: 149, p: 6.4, c: 33.1, f: 0.5, satFat: 0.1, transFat: 0, cholesterol: 0, fib: 2.1, sug: 1, sod: 17, w: { cup: 136, tbsp: 8.5, tsp: 2.8, unit: 3 } },
+      { id: 'onion', name: 'Onion (raw)', category: 'Vegetables', cal: 40, p: 1.1, c: 9.3, f: 0.1, satFat: 0, transFat: 0, cholesterol: 0, fib: 1.7, sug: 4.2, sod: 4, w: { cup: 160, tbsp: 10, tsp: 3.3, unit: 110 } },
+      { id: 'bell_pepper', name: 'Bell Pepper (red)', category: 'Vegetables', cal: 31, p: 1, c: 6, f: 0.3, satFat: 0, transFat: 0, cholesterol: 0, fib: 2.1, sug: 4.2, sod: 4, w: { cup: 149, tbsp: 9.3, tsp: 3.1, unit: 119 } },
+      { id: 'cucumber', name: 'Cucumber', category: 'Vegetables', cal: 15, p: 0.7, c: 3.6, f: 0.1, satFat: 0, transFat: 0, cholesterol: 0, fib: 0.5, sug: 1.7, sod: 2, w: { cup: 104, tbsp: 6.5, tsp: 2.2, unit: 201 } },
+
+      // Fruits
+      { id: 'apple', name: 'Apple (fresh)', category: 'Fruits', cal: 52, p: 0.3, c: 13.8, f: 0.2, satFat: 0, transFat: 0, cholesterol: 0, fib: 2.4, sug: 10.4, sod: 1, w: { cup: 125, tbsp: 8, tsp: 2.6, unit: 182 } },
+      { id: 'banana', name: 'Banana', category: 'Fruits', cal: 89, p: 1.1, c: 22.8, f: 0.3, satFat: 0.1, transFat: 0, cholesterol: 0, fib: 2.6, sug: 12.2, sod: 1, w: { cup: 150, tbsp: 9.4, tsp: 3.1, unit: 118 } },
+      { id: 'berries', name: 'Mixed Berries (straw/blue/rasp)', category: 'Fruits', cal: 46, p: 0.8, c: 11.5, f: 0.3, satFat: 0, transFat: 0, cholesterol: 0, fib: 3.6, sug: 6.8, sod: 1, w: { cup: 145, tbsp: 9, tsp: 3, unit: 12 } },
+      { id: 'lemon_juice', name: 'Lemon Juice', category: 'Fruits', cal: 22, p: 0.4, c: 6.9, f: 0.2, satFat: 0, transFat: 0, cholesterol: 0, fib: 0.3, sug: 2.5, sod: 1, w: { cup: 244, tbsp: 15, tsp: 5, unit: 45 } },
+
+      // Dairy & Sweeteners
+      { id: 'milk_whole', name: 'Whole Milk', category: 'Dairy', cal: 61, p: 3.2, c: 4.8, f: 3.3, satFat: 1.9, transFat: 0.1, cholesterol: 10, fib: 0, sug: 5.1, sod: 43, w: { cup: 244, tbsp: 15, tsp: 5, unit: 244 } },
+      { id: 'almond_milk', name: 'Almond Milk (unsweetened)', category: 'Dairy Alt', cal: 15, p: 0.6, c: 0.6, f: 1.1, satFat: 0.1, transFat: 0, cholesterol: 0, fib: 0.2, sug: 0, sod: 65, w: { cup: 240, tbsp: 15, tsp: 5, unit: 240 } },
+      { id: 'greek_yogurt', name: 'Greek Yogurt (plain, 0% fat)', category: 'Dairy', cal: 59, p: 10.2, c: 3.6, f: 0.4, satFat: 0.1, transFat: 0, cholesterol: 5, fib: 0, sug: 3.2, sod: 36, w: { cup: 245, tbsp: 15, tsp: 5, unit: 170 } },
+      { id: 'cheddar_cheese', name: 'Cheddar Cheese', category: 'Dairy', cal: 403, p: 24.9, c: 1.3, f: 33.1, satFat: 19.0, transFat: 0.9, cholesterol: 99, fib: 0, sug: 0.5, sod: 621, w: { cup: 132, tbsp: 8.3, tsp: 2.8, unit: 28 } },
+      { id: 'honey', name: 'Honey', category: 'Sweeteners', cal: 304, p: 0.3, c: 82.4, f: 0, satFat: 0, transFat: 0, cholesterol: 0, fib: 0.2, sug: 82.1, sod: 4, w: { cup: 339, tbsp: 21, tsp: 7, unit: 21 } },
+      { id: 'sugar', name: 'Granulated Sugar', category: 'Sweeteners', cal: 387, p: 0, c: 100, f: 0, satFat: 0, transFat: 0, cholesterol: 0, fib: 0, sug: 100, sod: 1, w: { cup: 200, tbsp: 12.5, tsp: 4.2, unit: 4 } },
+    ];
+
+    // Weight conversion constants
+    const GRAMS_PER_OUNCE = 28.3495;
+
+    // FDA Daily Value Reference (based on 2,000 calorie diet)
+    const DAILY_VALUES = {
+      fat: 78,          // g
+      satFat: 20,       // g
+      cholesterol: 300, // mg
+      sodium: 2300,     // mg
+      carbs: 275,       // g
+      fiber: 28,        // g
+      protein: 50       // g
+    };
+
+    // Application State
+    let recipeIngredients = [];
+    let servings = 2;
+    let viewMode = 'serving'; // 'serving' or 'total'
+    let selectedFood = null;
+    let idCounter = 1;
+    let searchSource = 'all'; // 'all', 'local', 'usda', 'off'
+    let searchDebounceTimer = null;
+    let currentSearchResults = [];
+    let activeSearchRequestId = 0;
+    let isSearchDropdownExpanded = false;
+
+    // Utility: Round helper
+    const r1 = (val) => Math.round(val * 10) / 10;
+    const r0 = (val) => Math.round(val);
+
+    // Servings controls
+    function adjustServings(delta) {
+      const next = Math.max(1, Math.min(100, servings + delta));
+      servings = next;
+      document.getElementById('servings-input').value = next;
+      renderNutrition();
+    }
+
+    function updateServings(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed >= 1) {
+        servings = Math.min(100, parsed);
+        renderNutrition();
+      }
+    }
+
+    // Add Mode Tabs
+    function switchAddMode(mode) {
+      const tabDb = document.getElementById('tab-database');
+      const tabCustom = document.getElementById('tab-custom');
+      const panelDb = document.getElementById('panel-database');
+      const panelCustom = document.getElementById('panel-custom');
+
+      if (mode === 'database') {
+        tabDb.className = 'flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-white dark:bg-slate-800/90 transition-colors cursor-pointer';
+        tabCustom.className = 'flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer';
+        panelDb.classList.remove('hidden');
+        panelCustom.classList.add('hidden');
+      } else {
+        tabCustom.className = 'flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-white dark:bg-slate-800/90 transition-colors cursor-pointer';
+        tabDb.className = 'flex-1 py-3.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer';
+        panelCustom.classList.remove('hidden');
+        panelDb.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    // Expand / Collapse search dropdown height
+    function toggleSearchExpand(event) {
+      if (event) event.stopPropagation();
+      isSearchDropdownExpanded = !isSearchDropdownExpanded;
+      const dd = document.getElementById('search-dropdown');
+      if (isSearchDropdownExpanded) {
+        dd.classList.remove('max-h-[420px]', 'sm:max-h-[500px]');
+        dd.classList.add('max-h-[75vh]');
+      } else {
+        dd.classList.remove('max-h-[75vh]');
+        dd.classList.add('max-h-[420px]', 'sm:max-h-[500px]');
+      }
+      const btnText = document.getElementById('expand-toggle-text');
+      const btnIcon = document.getElementById('expand-toggle-icon');
+      if (btnText) btnText.textContent = isSearchDropdownExpanded ? 'Collapse' : 'Expand';
+      if (btnIcon) {
+        btnIcon.setAttribute('data-lucide', isSearchDropdownExpanded ? 'minimize-2' : 'maximize-2');
+        lucide.createIcons();
+      }
+    }
+
+    // Helper: Get saved USDA API key or default
+    function getUsdaApiKey() {
+      try {
+        const stored = localStorage.getItem('slopstats-usda-api-key');
+        return (stored && stored.trim()) ? stored.trim() : DEFAULT_USDA_API_KEY;
+      } catch (e) {
+        return DEFAULT_USDA_API_KEY;
+      }
+    }
+
+    // Settings Modal Handlers
+    function openSettingsModal() {
+      document.getElementById('usda-api-key-input').value = getUsdaApiKey();
+      document.getElementById('settings-saved-msg').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveUsdaApiKey() {
+      const val = document.getElementById('usda-api-key-input').value.trim();
+      try {
+        localStorage.setItem('slopstats-usda-api-key', val || DEFAULT_USDA_API_KEY);
+      } catch (e) {
+        // Ignore storage errors
+      }
+      document.getElementById('usda-api-key-input').value = val || DEFAULT_USDA_API_KEY;
+      const msg = document.getElementById('settings-saved-msg');
+      msg.classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => closeSettingsModal(), 900);
+    }
+
+    function resetUsdaApiKey() {
+      document.getElementById('usda-api-key-input').value = DEFAULT_USDA_API_KEY;
+      try {
+        localStorage.setItem('slopstats-usda-api-key', DEFAULT_USDA_API_KEY);
+      } catch (e) {
+        // Ignore storage errors
+      }
+      const msg = document.getElementById('settings-saved-msg');
+      msg.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // Calculate nutrition for a single ingredient item based on unit & qty
+    function calculateItemNutrition(item) {
+      if (item.isCustom) {
+        const ratio = item.baseQty > 0 ? item.qty / item.baseQty : 0;
+        return {
+          cal: (item.baseNutrition.cal || 0) * ratio,
+          p: (item.baseNutrition.p || 0) * ratio,
+          c: (item.baseNutrition.c || 0) * ratio,
+          f: (item.baseNutrition.f || 0) * ratio,
+          satFat: (item.baseNutrition.satFat || 0) * ratio,
+          transFat: (item.baseNutrition.transFat || 0) * ratio,
+          cholesterol: (item.baseNutrition.cholesterol || 0) * ratio,
+          fib: (item.baseNutrition.fib || 0) * ratio,
+          sug: (item.baseNutrition.sug || 0) * ratio,
+          sod: (item.baseNutrition.sod || 0) * ratio,
+        };
+      }
+
+      const food = item.food;
+      let grams = item.qty;
+      if (item.unit === 'oz') {
+        grams = item.qty * GRAMS_PER_OUNCE;
+      } else if (item.unit !== 'g') {
+        const w = food.w || { cup: 240, tbsp: 15, tsp: 5, unit: 100 };
+        grams = item.qty * (w[item.unit] || 100);
+      }
+
+      const factor = grams / 100;
+      return {
+        cal: (food.cal || 0) * factor,
+        p: (food.p || 0) * factor,
+        c: (food.c || 0) * factor,
+        f: (food.f || 0) * factor,
+        satFat: (food.satFat || 0) * factor,
+        transFat: (food.transFat || 0) * factor,
+        cholesterol: (food.cholesterol || 0) * factor,
+        fib: (food.fib || 0) * factor,
+        sug: (food.sug || 0) * factor,
+        sod: (food.sod || 0) * factor,
+      };
+    }
+
+    // Dark / Light Mode Toggle
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      try {
+        localStorage.setItem('slopstats-theme', isDark ? 'dark' : 'light');
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+      lucide.createIcons();
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedTheme = localStorage.getItem('slopstats-theme');
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+      lucide.createIcons();
+      renderDropdown(FOOD_DATABASE.map(f => ({ ...f, source: 'local' })));
+      setupScannerDropzone();
+      // Load a default sample recipe so the UI immediately shines
+      loadSampleRecipe('chicken_bowl');
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        const searchEl = document.getElementById('ingredient-search');
+        const dropdownEl = document.getElementById('search-dropdown');
+        const searchBtn = document.getElementById('live-search-btn');
+        if (!searchEl.contains(e.target) && !dropdownEl.contains(e.target) && !searchBtn.contains(e.target)) {
+          dropdownEl.classList.add('hidden');
+        }
+      });
+
+      // Close settings modal on backdrop click
+      document.getElementById('settings-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'settings-modal') closeSettingsModal();
+      });
+    });
+
+    // =========================================================================
+    // Nutrition Facts Label Scanner (Gemini Vision API)
+    // =========================================================================
+    function setupScannerDropzone() {
+      const dz = document.getElementById('scanner-dropzone');
+      if (!dz) return;
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dz.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.add('border-emerald-500', 'bg-emerald-100/50', 'dark:bg-emerald-900/40');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dz.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.remove('border-emerald-500', 'bg-emerald-100/50', 'dark:bg-emerald-900/40');
+        });
+      });
+
+      dz.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files[0]) {
+          processLabelImageFile(files[0]);
+        }
+      });
+    }
+
+    function triggerLabelUpload() {
+      const input = document.getElementById('label-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function handleLabelFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      processLabelImageFile(file);
+    }
+
+    function resetScanner() {
+      document.getElementById('scanner-idle').classList.remove('hidden');
+      document.getElementById('scanner-preview-wrap').classList.add('hidden');
+      document.getElementById('scanner-laser-overlay').classList.add('hidden');
+      document.getElementById('scanner-error').classList.add('hidden');
+      document.getElementById('scanner-verify-note').classList.add('hidden');
+      document.getElementById('scanner-preview-img').src = '';
+      document.getElementById('label-file-input').value = '';
+    }
+
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.status === 429 && attempt < maxRetries) {
+            await new Promise(res => setTimeout(res, delay));
+            delay *= 2;
+            continue;
+          }
+          return response;
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function processLabelImageFile(file) {
+      if (!file.type || !file.type.startsWith('image/')) {
+        showScannerError('Please select a valid image file (JPG, PNG, WEBP, etc.).');
+        return;
+      }
+
+      document.getElementById('scanner-error').classList.add('hidden');
+      document.getElementById('scanner-verify-note').classList.add('hidden');
+      document.getElementById('scanner-idle').classList.add('hidden');
+      document.getElementById('scanner-preview-wrap').classList.remove('hidden');
+      document.getElementById('scanner-laser-overlay').classList.remove('hidden');
+
+      const statusTitle = document.getElementById('scanner-status-title');
+      const statusDesc = document.getElementById('scanner-status-desc');
+      statusTitle.className = 'text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5';
+      statusTitle.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Analyzing label with AI...';
+      statusDesc.textContent = 'Reading serving size, calories, fats, cholesterol, carbs, fiber, sugar, sodium, and protein.';
+      lucide.createIcons();
+
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Failed to read image file.'));
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('scanner-preview-img').src = dataUrl;
+        const base64Data = dataUrl.split(',')[1];
+        const mimeType = file.type || 'image/png';
+
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const prompt = `Analyze this Nutrition Facts label image and extract all numeric values per single serving.
+If a product or food name is visible, include it; otherwise leave productName empty.
+Extract:
+- productName (string)
+- servingQty (number, default 1)
+- servingUnit (string, e.g., "cup", "g", "oz", "can", "tbsp", "serving")
+- calories (number, kcal)
+- protein (number, g)
+- totalCarbs (number, g)
+- totalFat (number, g)
+- saturatedFat (number, g)
+- transFat (number, g)
+- cholesterol (number, mg)
+- dietaryFiber (number, g)
+- totalSugars (number, g)
+- sodium (number, mg)
+Return 0 for any nutrient not present or listed as 0.`;
+
+        const payload = {
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: prompt },
+                {
+                  inlineData: {
+                    mimeType,
+                    data: base64Data
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                productName: { type: 'STRING' },
+                servingQty: { type: 'NUMBER' },
+                servingUnit: { type: 'STRING' },
+                calories: { type: 'NUMBER' },
+                protein: { type: 'NUMBER' },
+                totalCarbs: { type: 'NUMBER' },
+                totalFat: { type: 'NUMBER' },
+                saturatedFat: { type: 'NUMBER' },
+                transFat: { type: 'NUMBER' },
+                cholesterol: { type: 'NUMBER' },
+                dietaryFiber: { type: 'NUMBER' },
+                totalSugars: { type: 'NUMBER' },
+                sodium: { type: 'NUMBER' }
+              }
+            }
+          }
+        };
+
+        const response = await fetchWithRetry(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Vision API returned status ${response.status}`);
+        }
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('Could not read nutrition data from this image. Please try a clearer photo.');
+        }
+
+        const data = JSON.parse(rawText);
+
+        // Auto-populate custom ingredient form fields
+        if (data.productName && data.productName.trim()) {
+          document.getElementById('custom-name').value = data.productName.trim();
+        }
+        document.getElementById('custom-qty').value = (typeof data.servingQty === 'number' && data.servingQty > 0) ? data.servingQty : 1;
+        document.getElementById('custom-unit').value = (data.servingUnit && data.servingUnit.trim()) ? data.servingUnit.trim() : 'serving';
+        document.getElementById('custom-cal').value = Number(data.calories) || 0;
+        document.getElementById('custom-protein').value = Number(data.protein) || 0;
+        document.getElementById('custom-carbs').value = Number(data.totalCarbs) || 0;
+        document.getElementById('custom-fat').value = Number(data.totalFat) || 0;
+        document.getElementById('custom-satfat').value = Number(data.saturatedFat) || 0;
+        document.getElementById('custom-transfat').value = Number(data.transFat) || 0;
+        document.getElementById('custom-cholesterol').value = Number(data.cholesterol) || 0;
+        document.getElementById('custom-fiber').value = Number(data.dietaryFiber) || 0;
+        document.getElementById('custom-sugar').value = Number(data.totalSugars) || 0;
+        document.getElementById('custom-sodium').value = Number(data.sodium) || 0;
+
+        document.getElementById('scanner-laser-overlay').classList.add('hidden');
+        statusTitle.className = 'text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5';
+        statusTitle.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Label scanned successfully!';
+        statusDesc.textContent = 'Review the auto-filled nutrition values below, enter an ingredient name if blank, then click Add Custom Ingredient.';
+        document.getElementById('scanner-verify-note').classList.remove('hidden');
+        lucide.createIcons();
+      } catch (err) {
+        document.getElementById('scanner-laser-overlay').classList.add('hidden');
+        statusTitle.className = 'text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5';
+        statusTitle.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Scan failed';
+        statusDesc.textContent = 'Try taking a well-lit, straight-on photo of the Nutrition Facts label.';
+        showScannerError(err.message || 'Unable to process label image.');
+        lucide.createIcons();
+      }
+    }
+
+    function showScannerError(message) {
+      const errEl = document.getElementById('scanner-error');
+      document.getElementById('scanner-error-text').textContent = message;
+      errEl.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // Source Filter Chips & Live API Search (Local + USDA + Open Food Facts)
+    // =========================================================================
+    function setSearchSource(source) {
+      searchSource = source;
+      document.querySelectorAll('.source-chip').forEach(btn => {
+        const isSelected = btn.dataset.source === source;
+        if (isSelected) {
+          btn.className = 'source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white border border-emerald-600 shadow-xs cursor-pointer';
+        } else {
+          btn.className = 'source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 cursor-pointer';
+        }
+      });
+
+      const q = document.getElementById('ingredient-search').value.trim();
+      if (q.length > 0) {
+        triggerLiveSearch(true);
+      } else if (source === 'local' || source === 'all') {
+        renderDropdown(FOOD_DATABASE.map(f => ({ ...f, source: 'local' })));
+        document.getElementById('search-dropdown').classList.remove('hidden');
+      } else {
+        document.getElementById('search-dropdown').innerHTML = `
+          <div class="p-5 text-center text-xs text-slate-500 dark:text-slate-400">
+            Type an ingredient name above and press <strong>Enter</strong> or click <strong>Search</strong> to query ${source === 'usda' ? 'USDA FoodData Central' : 'Open Food Facts'}.
+          </div>
+        `;
+        document.getElementById('search-dropdown').classList.remove('hidden');
+      }
+    }
+
+    function openDropdown() {
+      const val = document.getElementById('ingredient-search').value.trim();
+      if (!val && (searchSource === 'local' || searchSource === 'all')) {
+        renderDropdown(FOOD_DATABASE.map(f => ({ ...f, source: 'local' })));
+      }
+      document.getElementById('search-dropdown').classList.remove('hidden');
+    }
+
+    function handleSearchInput(query) {
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (query.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const q = query.toLowerCase().trim();
+      if (searchSource === 'local' || !q) {
+        const localMatches = FOOD_DATABASE
+          .filter(f => !q || f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q))
+          .map(f => ({ ...f, source: 'local' }));
+        renderDropdown(localMatches);
+        document.getElementById('search-dropdown').classList.remove('hidden');
+        return;
+      }
+
+      if (searchSource === 'all') {
+        const localMatches = FOOD_DATABASE
+          .filter(f => f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q))
+          .map(f => ({ ...f, source: 'local' }));
+        renderDropdown(localMatches, { loadingMessage: 'Searching USDA & Open Food Facts...' });
+        document.getElementById('search-dropdown').classList.remove('hidden');
+      }
+
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      if (q.length >= 2) {
+        searchDebounceTimer = setTimeout(() => {
+          triggerLiveSearch(false);
+        }, 550);
+      }
+    }
+
+    async function triggerLiveSearch(isManual) {
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      const q = document.getElementById('ingredient-search').value.trim();
+      const dd = document.getElementById('search-dropdown');
+
+      if (!q) {
+        renderDropdown(FOOD_DATABASE.map(f => ({ ...f, source: 'local' })));
+        dd.classList.remove('hidden');
+        return;
+      }
+
+      const qLower = q.toLowerCase();
+      const localMatches = (searchSource === 'all' || searchSource === 'local')
+        ? FOOD_DATABASE.filter(f => f.name.toLowerCase().includes(qLower) || f.category.toLowerCase().includes(qLower)).map(f => ({ ...f, source: 'local' }))
+        : [];
+
+      if (searchSource === 'local') {
+        renderDropdown(localMatches);
+        dd.classList.remove('hidden');
+        return;
+      }
+
+      const requestId = ++activeSearchRequestId;
+      const btnIcon = document.getElementById('live-search-btn-icon');
+      if (btnIcon) {
+        btnIcon.setAttribute('data-lucide', 'loader-2');
+        btnIcon.classList.add('animate-spin');
+        lucide.createIcons();
+      }
+
+      const loadingLabel = searchSource === 'usda'
+        ? 'Searching USDA FoodData Central...'
+        : searchSource === 'off'
+          ? 'Searching Open Food Facts...'
+          : 'Searching USDA & Open Food Facts...';
+
+      renderDropdown(localMatches, { loadingMessage: loadingLabel });
+      dd.classList.remove('hidden');
+
+      const tasks = [];
+      const errors = [];
+
+      if (searchSource === 'all' || searchSource === 'usda') {
+        tasks.push(
+          searchUsdaApi(q).catch(err => {
+            errors.push(`USDA: ${err.message || 'Request failed'}`);
+            return [];
+          })
+        );
+      }
+      if (searchSource === 'all' || searchSource === 'off') {
+        tasks.push(
+          searchOpenFoodFactsApi(q).catch(err => {
+            errors.push(`Open Food Facts: ${err.message || 'Request failed'}`);
+            return [];
+          })
+        );
+      }
+
+      const apiResultArrays = await Promise.all(tasks);
+
+      if (requestId !== activeSearchRequestId) return;
+
+      if (btnIcon) {
+        btnIcon.setAttribute('data-lucide', 'search');
+        btnIcon.classList.remove('animate-spin');
+        lucide.createIcons();
+      }
+
+      const combined = [...localMatches, ...apiResultArrays.flat()];
+      renderDropdown(combined, { errors });
+      dd.classList.remove('hidden');
+    }
+
+    async function searchUsdaApi(query) {
+      const apiKey = getUsdaApiKey();
+      const url = `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(query)}&pageSize=12&dataType=Foundation,SR%20Legacy,Branded`;
+      const response = await fetch(url);
+      if (response.status === 429) {
+        throw new Error('Rate limit reached. Try again shortly.');
+      }
+      if (response.status === 403 || response.status === 401) {
+        throw new Error('Invalid API key. Check Settings.');
+      }
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      const foods = Array.isArray(data.foods) ? data.foods : [];
+      return foods.map(normalizeUsdaFood);
+    }
+
+    function normalizeUsdaFood(item) {
+      const nutrients = Array.isArray(item.foodNutrients) ? item.foodNutrients : [];
+      const getVal = (ids, nameIncludes, unitFilter) => {
+        const match = nutrients.find(n => {
+          const nid = n.nutrientId || n.nutrientNumber;
+          if (ids.includes(Number(nid))) {
+            if (!unitFilter) return true;
+            return (n.unitName || '').toUpperCase() === unitFilter;
+          }
+          if (nameIncludes && (n.nutrientName || '').toLowerCase().includes(nameIncludes)) {
+            if (!unitFilter) return true;
+            return (n.unitName || '').toUpperCase() === unitFilter;
+          }
+          return false;
+        });
+        return match && typeof match.value === 'number' ? Math.max(0, match.value) : 0;
+      };
+
+      const cal = getVal([1008, 208], 'energy', 'KCAL') || getVal([1008, 208], 'energy', null);
+      const f = getVal([1004, 204], 'total lipid', null);
+      const satFat = getVal([1258, 606], 'fatty acids, total saturated', null);
+      const transFat = getVal([1257, 605], 'fatty acids, total trans', null);
+      const cholesterol = getVal([1253, 601], 'cholesterol', null);
+      const sod = getVal([1093, 307], 'sodium', null);
+      const c = getVal([1005, 205], 'carbohydrate, by difference', null);
+      const fib = getVal([1079, 291], 'fiber, total dietary', null);
+      const sug = getVal([2000, 269], 'sugars, total', null);
+      const p = getVal([1003, 203], 'protein', null);
+
+      const brand = item.brandOwner || item.brandName || '';
+      const category = brand ? brand : (item.dataType || 'USDA');
+      const unitWeight = (item.servingSize && item.servingSizeUnit && item.servingSizeUnit.toLowerCase() === 'g')
+        ? item.servingSize
+        : 100;
+
+      return {
+        id: `usda_${item.fdcId}`,
+        source: 'usda',
+        name: item.description ? toTitleCaseIfUpper(item.description) : 'USDA Food',
+        category,
+        brand,
+        cal: r1(cal),
+        p: r1(p),
+        c: r1(c),
+        f: r1(f),
+        satFat: r1(satFat),
+        transFat: r1(transFat),
+        cholesterol: r1(cholesterol),
+        fib: r1(fib),
+        sug: r1(sug),
+        sod: r1(sod),
+        w: { cup: 240, tbsp: 15, tsp: 5, unit: unitWeight }
+      };
+    }
+
+    async function searchOpenFoodFactsApi(query) {
+      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=12`;
+      const response = await fetch(url);
+      if (response.status === 429) {
+        throw new Error('Rate limit reached. Try again shortly.');
+      }
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      const products = Array.isArray(data.products) ? data.products : [];
+      return products
+        .filter(prod => prod.product_name && prod.product_name.trim().length > 0)
+        .map(normalizeOffProduct);
+    }
+
+    function normalizeOffProduct(prod) {
+      const n = prod.nutriments || {};
+      const cal = Number(n['energy-kcal_100g'] ?? n['energy-kcal'] ?? 0) || 0;
+      const f = Number(n['fat_100g'] ?? 0) || 0;
+      const satFat = Number(n['saturated-fat_100g'] ?? 0) || 0;
+      const transFat = Number(n['trans-fat_100g'] ?? 0) || 0;
+
+      let cholesterol = Number(n['cholesterol_100g'] ?? 0) || 0;
+      const cholUnit = (n['cholesterol_unit'] || '').toLowerCase();
+      if (cholesterol > 0 && cholUnit !== 'mg') {
+        cholesterol = cholesterol * 1000;
+      }
+
+      let sod = Number(n['sodium_100g'] ?? 0) || 0;
+      const sodUnit = (n['sodium_unit'] || '').toLowerCase();
+      if (sod > 0 && sodUnit !== 'mg') {
+        sod = sod * 1000;
+      }
+
+      const c = Number(n['carbohydrates_100g'] ?? 0) || 0;
+      const fib = Number(n['fiber_100g'] ?? 0) || 0;
+      const sug = Number(n['sugars_100g'] ?? 0) || 0;
+      const p = Number(n['proteins_100g'] ?? 0) || 0;
+
+      const brand = (prod.brands || '').split(',')[0].trim();
+      const category = brand || 'Open Food Facts';
+      const unitWeight = Number(prod.serving_quantity) > 0 ? Number(prod.serving_quantity) : 100;
+
+      return {
+        id: `off_${prod.code || prod.id || Math.random().toString(36).slice(2, 9)}`,
+        source: 'off',
+        name: prod.product_name.trim(),
+        category,
+        brand,
+        cal: r1(cal),
+        p: r1(p),
+        c: r1(c),
+        f: r1(f),
+        satFat: r1(satFat),
+        transFat: r1(transFat),
+        cholesterol: r1(cholesterol),
+        fib: r1(fib),
+        sug: r1(sug),
+        sod: r1(sod),
+        w: { cup: 240, tbsp: 15, tsp: 5, unit: unitWeight }
+      };
+    }
+
+    function toTitleCaseIfUpper(str) {
+      if (str === str.toUpperCase() && str.length > 3) {
+        return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      }
+      return str;
+    }
+
+    function getSourceBadgeHtml(source) {
+      if (source === 'usda') {
+        return '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70">USDA</span>';
+      }
+      if (source === 'off') {
+        return '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">OFF</span>';
+      }
+      return '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">Local</span>';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderDropdown(items, options = {}) {
+      currentSearchResults = items;
+      const dd = document.getElementById('search-dropdown');
+
+      const localCount = items.filter(i => i.source === 'local').length;
+      const usdaCount = items.filter(i => i.source === 'usda').length;
+      const offCount = items.filter(i => i.source === 'off').length;
+
+      const summaryParts = [];
+      if (localCount > 0) summaryParts.push(`${localCount} Local`);
+      if (usdaCount > 0) summaryParts.push(`${usdaCount} USDA`);
+      if (offCount > 0) summaryParts.push(`${offCount} OFF`);
+
+      const headerHtml = `
+        <div class="sticky top-0 z-10 px-4 py-2.5 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">${items.length} result${items.length === 1 ? '' : 's'}</span>
+            ${summaryParts.length > 0 ? `<span class="text-[11px] text-slate-400 dark:text-slate-400 truncate">&bull; ${summaryParts.join(', ')}</span>` : ''}
+          </div>
+          <button
+            type="button"
+            onclick="toggleSearchExpand(event)"
+            class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            <i data-lucide="${isSearchDropdownExpanded ? 'minimize-2' : 'maximize-2'}" id="expand-toggle-icon" class="w-3 h-3"></i>
+            <span id="expand-toggle-text">${isSearchDropdownExpanded ? 'Collapse' : 'Expand'}</span>
+          </button>
+        </div>
+      `;
+
+      const parts = [headerHtml];
+
+      if (options.loadingMessage) {
+        parts.push(`
+          <div class="px-4 py-2.5 bg-emerald-50/60 dark:bg-emerald-950/30 border-b border-emerald-100 dark:border-emerald-900/50 text-xs font-medium text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+            <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-emerald-500"></i>
+            ${escapeHtml(options.loadingMessage)}
+          </div>
+        `);
+      }
+
+      if (options.errors && options.errors.length > 0) {
+        parts.push(`
+          <div class="px-4 py-2 bg-rose-50 dark:bg-rose-950/40 border-b border-rose-200/70 dark:border-rose-900/50 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+            ${options.errors.map(e => escapeHtml(e)).join(' &bull; ')}
+          </div>
+        `);
+      }
+
+      if (items.length === 0 && !options.loadingMessage) {
+        parts.push(`<div class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">No matching foods found. Try another keyword or the <strong>Custom Ingredient</strong> tab!</div>`);
+      } else {
+        parts.push(`<div class="divide-y divide-slate-100 dark:divide-slate-800">` + items.map((food, idx) => `
+          <button
+            type="button"
+            onclick="selectFoodByIndex(${idx})"
+            class="w-full text-left px-4 py-3.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                ${getSourceBadgeHtml(food.source)}
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(food.name)}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 dark:text-slate-500 truncate mt-1">
+                ${escapeHtml(food.category || '')} &bull; P: ${r1(food.p)}g &middot; C: ${r1(food.c)}g &middot; F: ${r1(food.f)}g
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200">${r0(food.cal)} kcal</div>
+              <div class="text-[10px] text-slate-400 dark:text-slate-500">per 100g</div>
+            </div>
+          </button>
+        `).join('') + `</div>`);
+      }
+
+      dd.innerHTML = parts.join('');
+      lucide.createIcons();
+    }
+
+    function selectFoodByIndex(index) {
+      const food = currentSearchResults[index];
+      if (!food) return;
+      selectedFood = food;
+
+      document.getElementById('ingredient-search').value = food.name;
+      document.getElementById('clear-search-btn').classList.remove('hidden');
+      document.getElementById('search-dropdown').classList.add('hidden');
+      document.getElementById('db-error').classList.add('hidden');
+
+      const preview = document.getElementById('selected-food-preview');
+      preview.classList.remove('hidden');
+
+      const badgeEl = document.getElementById('preview-source-badge');
+      if (food.source === 'usda') {
+        badgeEl.textContent = 'USDA';
+        badgeEl.className = 'shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70';
+      } else if (food.source === 'off') {
+        badgeEl.textContent = 'OFF';
+        badgeEl.className = 'shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70';
+      } else {
+        badgeEl.textContent = 'Local';
+        badgeEl.className = 'shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70';
+      }
+
+      document.getElementById('preview-name').textContent = food.name;
+      document.getElementById('preview-category').textContent = food.category ? `• ${food.category}` : '';
+      document.getElementById('preview-stats').textContent = `${r0(food.cal)} kcal / 100g (P:${r1(food.p)} C:${r1(food.c)} F:${r1(food.f)})`;
+    }
+
+    function clearSearch() {
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      activeSearchRequestId++;
+      selectedFood = null;
+      document.getElementById('ingredient-search').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('selected-food-preview').classList.add('hidden');
+      handleSearchInput('');
+      document.getElementById('ingredient-search').focus();
+    }
+
+    // Add Database Ingredient
+    function addDatabaseIngredient() {
+      const errEl = document.getElementById('db-error');
+      const errText = document.getElementById('db-error-text');
+      const qtyInput = document.getElementById('food-qty');
+      const unit = document.getElementById('food-unit').value;
+      const qty = parseFloat(qtyInput.value);
+
+      if (!selectedFood) {
+        errText.textContent = 'Please search and select an ingredient from the list.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (isNaN(qty) || qty <= 0) {
+        errText.textContent = 'Please enter a valid quantity greater than 0.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      recipeIngredients.push({
+        uid: idCounter++,
+        isCustom: false,
+        name: selectedFood.name,
+        food: selectedFood,
+        qty,
+        unit
+      });
+
+      renderIngredientList();
+      renderNutrition();
+    }
+
+    // Add Custom Ingredient
+    function addCustomIngredient() {
+      const name = document.getElementById('custom-name').value.trim();
+      const qty = parseFloat(document.getElementById('custom-qty').value);
+      const unit = document.getElementById('custom-unit').value.trim() || 'serving';
+      const errEl = document.getElementById('custom-error');
+
+      if (!name) {
+        errEl.textContent = 'Please enter an ingredient name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (isNaN(qty) || qty <= 0) {
+        errEl.textContent = 'Quantity must be greater than 0.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+
+      const baseNutrition = {
+        cal: Math.max(0, parseFloat(document.getElementById('custom-cal').value) || 0),
+        p: Math.max(0, parseFloat(document.getElementById('custom-protein').value) || 0),
+        c: Math.max(0, parseFloat(document.getElementById('custom-carbs').value) || 0),
+        f: Math.max(0, parseFloat(document.getElementById('custom-fat').value) || 0),
+        satFat: Math.max(0, parseFloat(document.getElementById('custom-satfat').value) || 0),
+        transFat: Math.max(0, parseFloat(document.getElementById('custom-transfat').value) || 0),
+        cholesterol: Math.max(0, parseFloat(document.getElementById('custom-cholesterol').value) || 0),
+        fib: Math.max(0, parseFloat(document.getElementById('custom-fiber').value) || 0),
+        sug: Math.max(0, parseFloat(document.getElementById('custom-sugar').value) || 0),
+        sod: Math.max(0, parseFloat(document.getElementById('custom-sodium').value) || 0),
+      };
+
+      recipeIngredients.push({
+        uid: idCounter++,
+        isCustom: true,
+        name,
+        qty,
+        baseQty: qty,
+        unit,
+        baseNutrition
+      });
+
+      // Reset custom form fields
+      document.getElementById('custom-name').value = '';
+      document.getElementById('custom-qty').value = '1';
+      ['custom-cal', 'custom-protein', 'custom-carbs', 'custom-fat', 'custom-satfat', 'custom-transfat', 'custom-cholesterol', 'custom-fiber', 'custom-sugar', 'custom-sodium'].forEach(id => {
+        document.getElementById(id).value = '0';
+      });
+
+      renderIngredientList();
+      renderNutrition();
+    }
+
+    // Inline Edit Quantity
+    function updateItemQty(uid, newQtyVal) {
+      const parsed = parseFloat(newQtyVal);
+      if (isNaN(parsed) || parsed < 0) return;
+      const item = recipeIngredients.find(i => i.uid === uid);
+      if (!item) return;
+      item.qty = parsed;
+      renderNutrition();
+      const n = calculateItemNutrition(item);
+      const calEl = document.getElementById(`item-cal-${uid}`);
+      const macroEl = document.getElementById(`item-macro-${uid}`);
+      if (calEl) calEl.textContent = `${r0(n.cal)} kcal`;
+      if (macroEl) macroEl.textContent = `P: ${r1(n.p)}g · C: ${r1(n.c)}g · F: ${r1(n.f)}g`;
+    }
+
+    function removeIngredient(uid) {
+      recipeIngredients = recipeIngredients.filter(i => i.uid !== uid);
+      renderIngredientList();
+      renderNutrition();
+    }
+
+    function clearAllIngredients() {
+      recipeIngredients = [];
+      renderIngredientList();
+      renderNutrition();
+    }
+
+    // View Mode Toggle
+    function setViewMode(mode) {
+      viewMode = mode;
+      const btnServing = document.getElementById('toggle-serving');
+      const btnTotal = document.getElementById('toggle-total');
+      const badge = document.getElementById('macro-mode-badge');
+
+      if (mode === 'serving') {
+        btnServing.className = 'flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-xs cursor-pointer';
+        btnTotal.className = 'flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60 cursor-pointer';
+        badge.textContent = 'Per Serving';
+      } else {
+        btnTotal.className = 'flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-xs cursor-pointer';
+        btnServing.className = 'flex-1 py-2 px-3 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60 cursor-pointer';
+        badge.textContent = 'Whole Recipe';
+      }
+      renderNutrition();
+    }
+
+    // Render Ingredient List
+    function renderIngredientList() {
+      const container = document.getElementById('ingredient-list-container');
+      const countEl = document.getElementById('ingredient-count');
+      const clearBtn = document.getElementById('clear-all-btn');
+
+      countEl.textContent = recipeIngredients.length;
+      if (recipeIngredients.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      if (recipeIngredients.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700/60 text-slate-400 dark:text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="utensils" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Your recipe is empty</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Search for an ingredient above or try a sample recipe from the top bar.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = recipeIngredients.map(item => {
+        const n = calculateItemNutrition(item);
+        const unitLabel = item.unit === 'g' ? 'g' : (item.unit === 'oz' ? 'oz' : item.unit);
+        return `
+          <div class="px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition-colors">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(item.name)}</span>
+                ${item.isCustom ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/70">Custom</span>' : ''}
+              </div>
+              <div id="item-macro-${item.uid}" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                P: ${r1(n.p)}g · C: ${r1(n.c)}g · F: ${r1(n.f)}g
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+              <!-- Inline Quantity Editor -->
+              <div class="flex items-center bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 gap-1.5">
+                <input
+                  type="number"
+                  value="${item.qty}"
+                  min="0"
+                  step="any"
+                  oninput="updateItemQty(${item.uid}, this.value)"
+                  aria-label="Quantity for ${escapeHtml(item.name)}"
+                  class="w-14 text-right text-xs font-bold text-slate-900 dark:text-white bg-transparent focus:outline-none"
+                />
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${escapeHtml(unitLabel)}</span>
+              </div>
+
+              <!-- Calories -->
+              <div id="item-cal-${item.uid}" class="w-16 text-right text-sm font-bold text-slate-800 dark:text-slate-100">
+                ${r0(n.cal)} kcal
+              </div>
+
+              <!-- Remove Button -->
+              <button
+                type="button"
+                onclick="removeIngredient(${item.uid})"
+                aria-label="Remove ${escapeHtml(item.name)}"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Render FDA Nutrition Label & Macro Donut Chart
+    function renderNutrition() {
+      const totals = recipeIngredients.reduce((acc, item) => {
+        const n = calculateItemNutrition(item);
+        acc.cal += n.cal;
+        acc.p += n.p;
+        acc.c += n.c;
+        acc.f += n.f;
+        acc.satFat += n.satFat;
+        acc.transFat += n.transFat;
+        acc.cholesterol += n.cholesterol;
+        acc.fib += n.fib;
+        acc.sug += n.sug;
+        acc.sod += n.sod;
+        return acc;
+      }, { cal: 0, p: 0, c: 0, f: 0, satFat: 0, transFat: 0, cholesterol: 0, fib: 0, sug: 0, sod: 0 });
+
+      const divisor = viewMode === 'serving' ? Math.max(1, servings) : 1;
+      const d = {
+        cal: totals.cal / divisor,
+        p: totals.p / divisor,
+        c: totals.c / divisor,
+        f: totals.f / divisor,
+        satFat: totals.satFat / divisor,
+        transFat: totals.transFat / divisor,
+        cholesterol: totals.cholesterol / divisor,
+        fib: totals.fib / divisor,
+        sug: totals.sug / divisor,
+        sod: totals.sod / divisor,
+      };
+
+      // Update FDA Label Text
+      document.getElementById('fda-servings-text').textContent = `${servings} serving${servings === 1 ? '' : 's'} per recipe`;
+      document.getElementById('fda-serving-size').textContent = viewMode === 'serving' ? `1 serving (1/${servings})` : `Whole recipe (${servings})`;
+      document.getElementById('fda-amount-label').textContent = viewMode === 'serving' ? 'serving' : 'recipe';
+
+      document.getElementById('fda-calories').textContent = r0(d.cal);
+      document.getElementById('fda-fat').textContent = `${r1(d.f)}g`;
+      document.getElementById('fda-fat-dv').textContent = `${r0((d.f / DAILY_VALUES.fat) * 100)}%`;
+
+      document.getElementById('fda-satfat').textContent = `${r1(d.satFat)}g`;
+      document.getElementById('fda-satfat-dv').textContent = `${r0((d.satFat / DAILY_VALUES.satFat) * 100)}%`;
+
+      document.getElementById('fda-transfat').textContent = `${r1(d.transFat)}g`;
+
+      document.getElementById('fda-cholesterol').textContent = `${r0(d.cholesterol)}mg`;
+      document.getElementById('fda-cholesterol-dv').textContent = `${r0((d.cholesterol / DAILY_VALUES.cholesterol) * 100)}%`;
+
+      document.getElementById('fda-sodium').textContent = `${r0(d.sod)}mg`;
+      document.getElementById('fda-sodium-dv').textContent = `${r0((d.sod / DAILY_VALUES.sodium) * 100)}%`;
+
+      document.getElementById('fda-carbs').textContent = `${r1(d.c)}g`;
+      document.getElementById('fda-carbs-dv').textContent = `${r0((d.c / DAILY_VALUES.carbs) * 100)}%`;
+
+      document.getElementById('fda-fiber').textContent = `${r1(d.fib)}g`;
+      document.getElementById('fda-fiber-dv').textContent = `${r0((d.fib / DAILY_VALUES.fiber) * 100)}%`;
+
+      document.getElementById('fda-sugar').textContent = `${r1(d.sug)}g`;
+
+      document.getElementById('fda-protein').textContent = `${r1(d.p)}g`;
+      document.getElementById('fda-protein-dv').textContent = `${r0((d.p / DAILY_VALUES.protein) * 100)}%`;
+
+      // Macro Breakdown (Caloric percentages: 4 kcal/g protein, 4 kcal/g carbs, 9 kcal/g fat)
+      const pCal = d.p * 4;
+      const cCal = d.c * 4;
+      const fCal = d.f * 9;
+      const macroSum = pCal + cCal + fCal;
+
+      const pPct = macroSum > 0 ? (pCal / macroSum) * 100 : 0;
+      const cPct = macroSum > 0 ? (cCal / macroSum) * 100 : 0;
+      const fPct = macroSum > 0 ? (fCal / macroSum) * 100 : 0;
+
+      // Update Donut Chart
+      document.getElementById('donut-cal').textContent = r0(d.cal);
+      document.getElementById('donut-protein').setAttribute('stroke-dasharray', `${pPct} ${100 - pPct}`);
+      document.getElementById('donut-protein').setAttribute('stroke-dashoffset', '0');
+
+      document.getElementById('donut-carbs').setAttribute('stroke-dasharray', `${cPct} ${100 - cPct}`);
+      document.getElementById('donut-carbs').setAttribute('stroke-dashoffset', `${-pPct}`);
+
+      document.getElementById('donut-fat').setAttribute('stroke-dasharray', `${fPct} ${100 - fPct}`);
+      document.getElementById('donut-fat').setAttribute('stroke-dashoffset', `${-(pPct + cPct)}`);
+
+      // Update Horizontal Progress Bars
+      document.getElementById('bar-protein-g').textContent = r1(d.p);
+      document.getElementById('bar-protein-pct').textContent = `(${r0(pPct)}%)`;
+      document.getElementById('bar-protein-fill').style.width = `${pPct}%`;
+
+      document.getElementById('bar-carbs-g').textContent = r1(d.c);
+      document.getElementById('bar-carbs-pct').textContent = `(${r0(cPct)}%)`;
+      document.getElementById('bar-carbs-fill').style.width = `${cPct}%`;
+
+      document.getElementById('bar-fat-g').textContent = r1(d.f);
+      document.getElementById('bar-fat-pct').textContent = `(${r0(fPct)}%)`;
+      document.getElementById('bar-fat-fill').style.width = `${fPct}%`;
+    }
+
+    // Sample Recipes
+    function loadSampleRecipe(key) {
+      const find = (id) => FOOD_DATABASE.find(f => f.id === id);
+
+      if (key === 'chicken_bowl') {
+        document.getElementById('recipe-name').value = 'Chicken Quinoa Bowl';
+        servings = 2;
+        document.getElementById('servings-input').value = 2;
+        recipeIngredients = [
+          { uid: idCounter++, isCustom: false, name: find('chicken_breast').name, food: find('chicken_breast'), qty: 300, unit: 'g' },
+          { uid: idCounter++, isCustom: false, name: find('quinoa').name, food: find('quinoa'), qty: 1.5, unit: 'cup' },
+          { uid: idCounter++, isCustom: false, name: find('avocado').name, food: find('avocado'), qty: 1, unit: 'unit' },
+          { uid: idCounter++, isCustom: false, name: find('spinach').name, food: find('spinach'), qty: 2, unit: 'cup' },
+          { uid: idCounter++, isCustom: false, name: find('olive_oil').name, food: find('olive_oil'), qty: 1, unit: 'tbsp' },
+        ];
+      } else if (key === 'berry_smoothie') {
+        document.getElementById('recipe-name').value = 'Protein Berry Smoothie';
+        servings = 1;
+        document.getElementById('servings-input').value = 1;
+        recipeIngredients = [
+          { uid: idCounter++, isCustom: false, name: find('berries').name, food: find('berries'), qty: 1, unit: 'cup' },
+          { uid: idCounter++, isCustom: false, name: find('banana').name, food: find('banana'), qty: 1, unit: 'unit' },
+          { uid: idCounter++, isCustom: false, name: find('greek_yogurt').name, food: find('greek_yogurt'), qty: 0.75, unit: 'cup' },
+          { uid: idCounter++, isCustom: false, name: find('almond_milk').name, food: find('almond_milk'), qty: 1, unit: 'cup' },
+          { uid: idCounter++, isCustom: false, name: find('chia_seeds').name, food: find('chia_seeds'), qty: 1, unit: 'tbsp' },
+          { uid: idCounter++, isCustom: false, name: find('honey').name, food: find('honey'), qty: 1, unit: 'tsp' },
+        ];
+      } else if (key === 'avocado_toast') {
+        document.getElementById('recipe-name').value = 'Avocado Toast & Eggs';
+        servings = 1;
+        document.getElementById('servings-input').value = 1;
+        recipeIngredients = [
+          { uid: idCounter++, isCustom: false, name: find('sourdough_bread').name, food: find('sourdough_bread'), qty: 2, unit: 'unit' },
+          { uid: idCounter++, isCustom: false, name: find('avocado').name, food: find('avocado'), qty: 0.5, unit: 'unit' },
+          { uid: idCounter++, isCustom: false, name: find('eggs').name, food: find('eggs'), qty: 2, unit: 'unit' },
+          { uid: idCounter++, isCustom: false, name: find('tomatoes').name, food: find('tomatoes'), qty: 0.5, unit: 'unit' },
+          { uid: idCounter++, isCustom: false, name: find('olive_oil').name, food: find('olive_oil'), qty: 1, unit: 'tsp' },
+        ];
+      }
+
+      renderIngredientList();
+      renderNutrition();
+    }
+  </script>
+</body>
+</html>
