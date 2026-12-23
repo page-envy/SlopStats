@@ -8,6 +8,13 @@ SlopStats is a lightweight, single-file web app for combining recipe ingredients
 
 ## ✨ Features
 
+### 📅 Daily Log & Nutrient Gauges
+- **Log Meals Throughout the Day:** Open **Daily Log** from the top bar (or click **Log to Today** under the Nutrition Facts label, or **+ Log** on any saved recipe in the Recipe Library) to record servings or weighed portions (`g` / `oz`) of your recipes and saved custom ingredients by date and meal (`Breakfast`, `Lunch`, `Dinner`, `Snack`).
+- **Protein, Fiber & Saturated Fat Gauges:** Live semicircular dial gauges track your daily intake against your active **FDA Standard** or **Custom** targets (configurable in **Settings**) with clear status badges:
+  - **Protein & Fiber (minimum goals):** `Not enough` → `Getting close` → `Enough!`
+  - **Saturated Fat (upper limit):** `Within limit` → `Near limit` → `Too much!`
+- **Day-by-Day Navigation & Backup:** Browse previous days, remove individual entries, or clear a day; all daily logs persist in `localStorage` and are included in JSON **Export / Import**.
+
 ### 📚 Recipe Library & Auto-Saved Drafts
 - **Save & Organize Recipes:** Store your favorite recipes in `localStorage` with categories (`Chili`, `Stew`, `Soup`, `Meal Prep`, `Other`), optional cooking notes, servings, and optional cooked pot weight.
 - **Full Library Management:** Open the **Recipe Library** drawer from the header to search by recipe name, notes, or ingredient, filter by category, load into the editor, update in place, save variations as a copy, duplicate, or delete.
@@ -92,6 +99,8 @@ All user data stays locally in your browser's `localStorage` (no account or exte
 - `slopstats-current-draft` — auto-saved active recipe editor state
 - `slopstats-ai-unit-weights` — cached AI culinary weight conversions
 - `slopstats-usda-api-key` / `slopstats-gemini-api-key` — your personal API keys
+- `slopstats-daily-log` — daily food log entries by date
+- `slopstats-dv-mode` / `slopstats-custom-dv-targets` — % Daily Value mode and custom Sat Fat, Fiber, and Protein targets
 - `slopstats-theme` — Dark/Light mode preference
 
 Use **Recipe Library → Export / Import** anytime to back up or transfer your recipes and custom ingredients between browsers or devices.
