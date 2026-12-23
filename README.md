@@ -35,12 +35,13 @@ SlopStats is a lightweight, single-file web app for combining recipe ingredients
 - **AI Culinary Weight Lookup:** For Volume ↔ Mass or piece/serving conversions (e.g., *1 cup shredded cheddar → grams* or *1 tbsp olive oil → grams*), SlopStats uses built-in local food densities or consults Gemini AI for typical culinary weights—caching results in `localStorage` for instant reuse and scaling custom ingredient nutrition cleanly.
 
 ### 📊 Nutrition Facts & Weighed Serving Estimates
-- **FDA-Style Nutrition Facts Label:** Displays % Daily Values based on a 2,000-calorie diet for Calories, Total Fat, **Saturated Fat**, ***Trans* Fat**, **Cholesterol**, Sodium, Total Carbohydrates, Dietary Fiber, Total Sugars, and Protein.
+- **FDA-Style Nutrition Facts Label:** Displays % Daily Values for Calories, Total Fat, **Saturated Fat**, ***Trans* Fat**, **Cholesterol**, Sodium, Total Carbohydrates, Dietary Fiber, Total Sugars, and Protein—with a toggle between **FDA Standard** (`20g` Sat Fat / `28g` Fiber / `50g` Protein) and **Custom DV Targets** (defaults to `15g` Sat Fat / `40g` Fiber / `100g` Protein, editable in **Settings**).
 - **Three View Modes:**
   - **Per Serving** — divides total nutrition by the number of servings.
   - **Whole Recipe** — shows totals for the entire pot.
   - **By Weight (Estimate)** — enter your weighed bowl (`g` or `oz`) and optionally your finished **Cooked Pot Weight** (to account for moisture loss while simmering) to calculate clearly labeled **estimated** nutrition facts for your exact portion.
 - **Interactive Macro Breakdown:** Live SVG donut chart and horizontal progress bars showing caloric percentages for **Protein**, **Carbs**, and **Fat**.
+- **Ingredient Visibility Toggle (What-If Testing):** Click the **eye icon** on any ingredient row to temporarily hide/exclude it from nutrition facts and weight totals—great for seeing how a single ingredient impacts your final outcome, with a one-click **Show All** button to restore hidden items.
 
 ### 🌙 Modern Responsive UI
 - Dark mode by default with a Dark/Light theme toggle (persisted in `localStorage`).

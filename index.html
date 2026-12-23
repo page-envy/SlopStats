@@ -186,8 +186,8 @@
           type="button"
           onclick="openSettingsModal()"
           id="settings-btn"
-          aria-label="API Settings"
-          title="API Settings (USDA & Gemini)"
+          aria-label="Settings"
+          title="Settings (Daily Values & API Keys)"
           class="shrink-0 w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition-colors cursor-pointer"
         >
           <i data-lucide="settings" class="w-4 h-4"></i>
@@ -348,9 +348,9 @@
         </section>
 
         <!-- 2. Add Ingredients Panel -->
-        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+        <section class="relative z-20 bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-visible">
           <!-- Mode Tabs -->
-          <div class="flex border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60">
+          <div class="flex border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 rounded-t-2xl overflow-hidden">
             <button
               id="tab-database"
               onclick="switchAddMode('database')"
@@ -448,7 +448,7 @@
               <!-- Search Results Dropdown (Roomy, Scrollable, Expandable up to 75vh) -->
               <div
                 id="search-dropdown"
-                class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl max-h-[420px] sm:max-h-[500px] overflow-y-auto z-20 transition-all duration-200"
+                class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl max-h-[420px] sm:max-h-[500px] overflow-y-auto z-30 transition-all duration-200"
               >
                 <!-- Populated dynamically via JS with sticky header + results -->
               </div>
@@ -763,16 +763,28 @@
             <div class="flex items-center gap-2.5">
               <h2 class="text-base font-bold text-slate-900 dark:text-white">Ingredients</h2>
               <span id="ingredient-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">0</span>
+              <span id="ingredient-hidden-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/70"></span>
             </div>
-            <button
-              type="button"
-              id="clear-all-btn"
-              onclick="clearAllIngredients()"
-              class="hidden text-xs font-medium text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              Clear All
-            </button>
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                id="show-all-btn"
+                onclick="showAllIngredients()"
+                class="hidden text-xs font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                Show All
+              </button>
+              <button
+                type="button"
+                id="clear-all-btn"
+                onclick="clearAllIngredients()"
+                class="hidden text-xs font-medium text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                Clear All
+              </button>
+            </div>
           </div>
 
           <div id="ingredient-list-container" class="divide-y divide-slate-100 dark:divide-slate-700/60">
@@ -888,6 +900,138 @@
           <p id="weight-unweighed-warning" class="hidden text-[11px] text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 rounded-lg px-3 py-2 leading-relaxed"></p>
         </section>
 
+        <!-- 4. Live FDA-Style Nutrition Facts Label -->
+        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 flex flex-col items-center gap-3">
+          <!-- % Daily Value Preset Toggle -->
+          <div class="w-full max-w-[340px] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">% Daily Value Targets</span>
+              <div class="inline-flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5">
+                <button
+                  type="button"
+                  id="dv-btn-fda"
+                  onclick="setDvMode('fda')"
+                  class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all bg-emerald-600 text-white shadow-xs cursor-pointer"
+                >
+                  FDA Standard
+                </button>
+                <button
+                  type="button"
+                  id="dv-btn-custom"
+                  onclick="setDvMode('custom')"
+                  class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                >
+                  Custom
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+              <p id="dv-targets-caption" class="text-[11px] text-slate-500 dark:text-slate-400 text-right">
+                Sat Fat 20g &middot; Fiber 28g &middot; Protein 50g
+              </p>
+              <button
+                type="button"
+                onclick="openSettingsModal('dv')"
+                title="Customize % Daily Value limits in Settings"
+                class="text-[11px] font-semibold text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 underline cursor-pointer shrink-0"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+
+          <div class="fda-label w-full max-w-[340px] p-3 leading-snug rounded-md">
+            <div class="flex items-baseline justify-between gap-2 mb-0.5">
+              <h2 class="text-[28px] font-black tracking-tight leading-none">Nutrition Facts</h2>
+              <span id="fda-estimate-badge" class="hidden shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700">Estimate</span>
+            </div>
+            <div class="fda-thin-bar my-1"></div>
+
+            <div class="text-[14px] font-medium" id="fda-servings-text">2 servings per recipe</div>
+            <div class="flex justify-between items-baseline text-[16px] font-extrabold leading-tight">
+              <span>Serving size</span>
+              <span id="fda-serving-size">1 serving</span>
+            </div>
+
+            <div class="fda-thick-bar my-1.5"></div>
+
+            <div class="flex justify-between items-end">
+              <div>
+                <div class="text-[12px] font-extrabold">Amount per <span id="fda-amount-label">serving</span></div>
+                <div class="text-[24px] font-black leading-none">Calories</div>
+              </div>
+              <div id="fda-calories" class="text-[40px] font-black leading-none tracking-tight">0</div>
+            </div>
+
+            <div class="fda-medium-bar my-1.5"></div>
+
+            <div id="fda-dv-header" class="text-right text-[12px] font-extrabold border-b border-slate-700 dark:border-slate-500 pb-0.5">% Daily Value*</div>
+
+            <!-- Total Fat -->
+            <div class="flex justify-between items-center py-1 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+              <span><strong class="font-extrabold">Total Fat</strong> <span id="fda-fat">0g</span></span>
+              <strong id="fda-fat-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Saturated Fat -->
+            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+              <span>Saturated Fat <span id="fda-satfat">0g</span></span>
+              <strong id="fda-satfat-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Trans Fat -->
+            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+              <span><em class="italic">Trans</em> Fat <span id="fda-transfat">0g</span></span>
+              <span></span>
+            </div>
+
+            <!-- Cholesterol -->
+            <div class="flex justify-between items-center py-1 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+              <span><strong class="font-extrabold">Cholesterol</strong> <span id="fda-cholesterol">0mg</span></span>
+              <strong id="fda-cholesterol-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Sodium -->
+            <div class="flex justify-between items-center py-1 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+              <span><strong class="font-extrabold">Sodium</strong> <span id="fda-sodium">0mg</span></span>
+              <strong id="fda-sodium-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Total Carbohydrate -->
+            <div class="flex justify-between items-center py-1 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+              <span><strong class="font-extrabold">Total Carbohydrate</strong> <span id="fda-carbs">0g</span></span>
+              <strong id="fda-carbs-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Dietary Fiber -->
+            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+              <span>Dietary Fiber <span id="fda-fiber">0g</span></span>
+              <strong id="fda-fiber-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <!-- Total Sugars -->
+            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+              <span>Total Sugars <span id="fda-sugar">0g</span></span>
+              <span></span>
+            </div>
+
+            <!-- Protein -->
+            <div class="flex justify-between items-center py-1 text-[14px]">
+              <span><strong class="font-extrabold">Protein</strong> <span id="fda-protein">0g</span></span>
+              <strong id="fda-protein-dv" class="font-extrabold">0%</strong>
+            </div>
+
+            <div class="fda-thick-bar my-1"></div>
+
+            <p id="fda-dv-footnote" class="text-[10.5px] leading-tight text-slate-700 dark:text-slate-400 mt-1.5">
+              * The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.
+            </p>
+            <p id="fda-estimate-disclaimer" class="hidden text-[10.5px] leading-tight text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded px-2 py-1.5 mt-2 font-medium">
+              <strong>Estimate:</strong> Calculated from your serving weight as a share of total recipe weight. Cooking moisture loss or unweighed items may affect actual values.
+            </p>
+          </div>
+        </section>
+
         <!-- 5. Visual Macro Breakdown Card -->
         <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-5 sm:p-6">
           <div class="flex items-center justify-between mb-4">
@@ -960,100 +1104,6 @@
           </div>
         </section>
 
-        <!-- 4. Live FDA-Style Nutrition Facts Label -->
-        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 flex justify-center">
-          <div class="fda-label w-full max-w-[340px] p-3 leading-snug rounded-md">
-            <div class="flex items-baseline justify-between gap-2 mb-0.5">
-              <h2 class="text-[28px] font-black tracking-tight leading-none">Nutrition Facts</h2>
-              <span id="fda-estimate-badge" class="hidden shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700">Estimate</span>
-            </div>
-            <div class="fda-thin-bar my-1"></div>
-
-            <div class="text-[14px] font-medium" id="fda-servings-text">2 servings per recipe</div>
-            <div class="flex justify-between items-baseline text-[16px] font-extrabold leading-tight">
-              <span>Serving size</span>
-              <span id="fda-serving-size">1 serving</span>
-            </div>
-
-            <div class="fda-thick-bar my-1.5"></div>
-
-            <div class="flex justify-between items-end">
-              <div>
-                <div class="text-[12px] font-extrabold">Amount per <span id="fda-amount-label">serving</span></div>
-                <div class="text-[24px] font-black leading-none">Calories</div>
-              </div>
-              <div id="fda-calories" class="text-[40px] font-black leading-none tracking-tight">0</div>
-            </div>
-
-            <div class="fda-medium-bar my-1.5"></div>
-
-            <div class="text-right text-[12px] font-extrabold border-b border-slate-700 dark:border-slate-500 pb-0.5">% Daily Value*</div>
-
-            <!-- Total Fat -->
-            <div class="flex justify-between items-center py-1 border-b border-slate-400 dark:border-slate-700 text-[14px]">
-              <span><strong class="font-extrabold">Total Fat</strong> <span id="fda-fat">0g</span></span>
-              <strong id="fda-fat-dv" class="font-extrabold">0%</strong>
-            </div>
-
-            <!-- Saturated Fat -->
-            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-400 dark:border-slate-700 text-[14px]">
-              <span>Saturated Fat <span id="fda-satfat">0g</span></span>
-              <strong id="fda-satfat-dv" class="font-extrabold">0%</strong>
-            </div>
-
-            <!-- Trans Fat -->
-            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-700 dark:border-slate-500 text-[14px]">
-              <span><em class="italic">Trans</em> Fat <span id="fda-transfat">0g</span></span>
-              <span></span>
-            </div>
-
-            <!-- Cholesterol -->
-            <div class="flex justify-between items-center py-1 border-b border-slate-700 dark:border-slate-500 text-[14px]">
-              <span><strong class="font-extrabold">Cholesterol</strong> <span id="fda-cholesterol">0mg</span></span>
-              <strong id="fda-cholesterol-dv" class="font-extrabold">0%</strong>
-            </div>
-
-            <!-- Sodium -->
-            <div class="flex justify-between items-center py-1 border-b border-slate-700 dark:border-slate-500 text-[14px]">
-              <span><strong class="font-extrabold">Sodium</strong> <span id="fda-sodium">0mg</span></span>
-              <strong id="fda-sodium-dv" class="font-extrabold">0%</strong>
-            </div>
-
-            <!-- Total Carbohydrate -->
-            <div class="flex justify-between items-center py-1 border-b border-slate-400 dark:border-slate-700 text-[14px]">
-              <span><strong class="font-extrabold">Total Carbohydrate</strong> <span id="fda-carbs">0g</span></span>
-              <strong id="fda-carbs-dv" class="font-extrabold">0%</strong>
-            </div>
-
-            <!-- Dietary Fiber -->
-            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-400 dark:border-slate-700 text-[14px]">
-              <span>Dietary Fiber <span id="fda-fiber">0g</span></span>
-              <strong id="fda-fiber-dv" class="font-extrabold">0%</strong>
-            </div>
-
-            <!-- Total Sugars -->
-            <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-700 dark:border-slate-500 text-[14px]">
-              <span>Total Sugars <span id="fda-sugar">0g</span></span>
-              <span></span>
-            </div>
-
-            <!-- Protein -->
-            <div class="flex justify-between items-center py-1 text-[14px]">
-              <span><strong class="font-extrabold">Protein</strong> <span id="fda-protein">0g</span></span>
-              <strong id="fda-protein-dv" class="font-extrabold">0%</strong>
-            </div>
-
-            <div class="fda-thick-bar my-1"></div>
-
-            <p class="text-[10.5px] leading-tight text-slate-700 dark:text-slate-400 mt-1.5">
-              * The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.
-            </p>
-            <p id="fda-estimate-disclaimer" class="hidden text-[10.5px] leading-tight text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded px-2 py-1.5 mt-2 font-medium">
-              <strong>Estimate:</strong> Calculated from your serving weight as a share of total recipe weight. Cooking moisture loss or unweighed items may affect actual values.
-            </p>
-          </div>
-        </section>
-
       </div>
     </div>
   </main>
@@ -1071,8 +1121,8 @@
             <i data-lucide="settings" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">API Settings</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Configure food search &amp; AI label scanner keys</p>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Settings</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Configure custom Daily Value targets &amp; API keys</p>
           </div>
         </div>
         <button
@@ -1083,8 +1133,53 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-5 space-y-4">
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <!-- Custom % Daily Value Targets -->
         <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            Custom % Daily Value Targets
+          </span>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="custom-dv-satfat-input" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Sat Fat (g)</label>
+              <input
+                type="number"
+                id="custom-dv-satfat-input"
+                value="15"
+                min="1"
+                step="any"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label for="custom-dv-fiber-input" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Fiber (g)</label>
+              <input
+                type="number"
+                id="custom-dv-fiber-input"
+                value="40"
+                min="1"
+                step="any"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label for="custom-dv-protein-input" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Protein (g)</label>
+              <input
+                type="number"
+                id="custom-dv-protein-input"
+                value="100"
+                min="1"
+                step="any"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+              />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Applied when <strong>Custom</strong> is selected above the Nutrition Facts label (defaults: 15g / 40g / 100g).
+          </p>
+        </div>
+
+        <div class="border-t border-slate-100 dark:border-slate-800 pt-4">
           <label for="gemini-api-key-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
             Gemini API Key (AI Label Scanner)
           </label>
@@ -1482,16 +1577,31 @@
     };
     const AI_WEIGHTS_STORAGE_KEY = 'slopstats-ai-unit-weights';
 
-    // FDA Daily Value Reference (based on 2,000 calorie diet)
-    const DAILY_VALUES = {
-      fat: 78,          // g
-      satFat: 20,       // g
-      cholesterol: 300, // mg
-      sodium: 2300,     // mg
-      carbs: 275,       // g
-      fiber: 28,        // g
-      protein: 50       // g
+    // FDA Daily Value Reference (based on 2,000 calorie diet) + Custom Preset
+    const DEFAULT_CUSTOM_DV = { satFat: 15, fiber: 40, protein: 100 };
+    const DAILY_VALUE_PRESETS = {
+      fda: {
+        fat: 78,          // g
+        satFat: 20,       // g
+        cholesterol: 300, // mg
+        sodium: 2300,     // mg
+        carbs: 275,       // g
+        fiber: 28,        // g
+        protein: 50       // g
+      },
+      custom: {
+        fat: 78,          // g
+        satFat: DEFAULT_CUSTOM_DV.satFat,
+        cholesterol: 300, // mg
+        sodium: 2300,     // mg
+        carbs: 275,       // g
+        fiber: DEFAULT_CUSTOM_DV.fiber,
+        protein: DEFAULT_CUSTOM_DV.protein
+      }
     };
+    const DV_MODE_STORAGE_KEY = 'slopstats-dv-mode';
+    const CUSTOM_DV_STORAGE_KEY = 'slopstats-custom-dv-targets';
+    let dvMode = 'fda'; // 'fda' or 'custom'
 
     // Application State
     const LIBRARY_STORAGE_KEY = 'slopstats-recipe-library';
@@ -1614,8 +1724,29 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     }
 
+    function loadCustomDvTargets() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_DV_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const satFat = parseFloat(parsed.satFat);
+          const fiber = parseFloat(parsed.fiber);
+          const protein = parseFloat(parsed.protein);
+          if (!isNaN(satFat) && satFat > 0) DAILY_VALUE_PRESETS.custom.satFat = satFat;
+          if (!isNaN(fiber) && fiber > 0) DAILY_VALUE_PRESETS.custom.fiber = fiber;
+          if (!isNaN(protein) && protein > 0) DAILY_VALUE_PRESETS.custom.protein = protein;
+        }
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
+
     // Settings Modal Handlers
     function openSettingsModal(focusField) {
+      document.getElementById('custom-dv-satfat-input').value = DAILY_VALUE_PRESETS.custom.satFat;
+      document.getElementById('custom-dv-fiber-input').value = DAILY_VALUE_PRESETS.custom.fiber;
+      document.getElementById('custom-dv-protein-input').value = DAILY_VALUE_PRESETS.custom.protein;
       document.getElementById('usda-api-key-input').value = getUsdaApiKey();
       const geminiInput = document.getElementById('gemini-api-key-input');
       geminiInput.type = 'password';
@@ -1625,6 +1756,8 @@
       lucide.createIcons();
       if (focusField === 'gemini') {
         setTimeout(() => geminiInput.focus(), 50);
+      } else if (focusField === 'dv') {
+        setTimeout(() => document.getElementById('custom-dv-satfat-input').focus(), 50);
       }
     }
 
@@ -1633,9 +1766,28 @@
     }
 
     function saveApiSettings() {
+      const satFatRaw = parseFloat(document.getElementById('custom-dv-satfat-input').value);
+      const fiberRaw = parseFloat(document.getElementById('custom-dv-fiber-input').value);
+      const proteinRaw = parseFloat(document.getElementById('custom-dv-protein-input').value);
+      const nextSatFat = (!isNaN(satFatRaw) && satFatRaw > 0) ? r1(satFatRaw) : DEFAULT_CUSTOM_DV.satFat;
+      const nextFiber = (!isNaN(fiberRaw) && fiberRaw > 0) ? r1(fiberRaw) : DEFAULT_CUSTOM_DV.fiber;
+      const nextProtein = (!isNaN(proteinRaw) && proteinRaw > 0) ? r1(proteinRaw) : DEFAULT_CUSTOM_DV.protein;
+
+      DAILY_VALUE_PRESETS.custom.satFat = nextSatFat;
+      DAILY_VALUE_PRESETS.custom.fiber = nextFiber;
+      DAILY_VALUE_PRESETS.custom.protein = nextProtein;
+      document.getElementById('custom-dv-satfat-input').value = nextSatFat;
+      document.getElementById('custom-dv-fiber-input').value = nextFiber;
+      document.getElementById('custom-dv-protein-input').value = nextProtein;
+
       const usdaVal = document.getElementById('usda-api-key-input').value.trim();
       const geminiVal = document.getElementById('gemini-api-key-input').value.trim();
       try {
+        localStorage.setItem(CUSTOM_DV_STORAGE_KEY, JSON.stringify({
+          satFat: nextSatFat,
+          fiber: nextFiber,
+          protein: nextProtein
+        }));
         localStorage.setItem('slopstats-usda-api-key', usdaVal || DEFAULT_USDA_API_KEY);
         if (geminiVal) {
           localStorage.setItem('slopstats-gemini-api-key', geminiVal);
@@ -1646,6 +1798,8 @@
         // Ignore storage errors
       }
       document.getElementById('usda-api-key-input').value = usdaVal || DEFAULT_USDA_API_KEY;
+      setDvMode(dvMode, true);
+
       const msg = document.getElementById('settings-saved-msg');
       msg.classList.remove('hidden');
       lucide.createIcons();
@@ -1662,14 +1816,22 @@
     }
 
     function resetApiSettings() {
+      DAILY_VALUE_PRESETS.custom.satFat = DEFAULT_CUSTOM_DV.satFat;
+      DAILY_VALUE_PRESETS.custom.fiber = DEFAULT_CUSTOM_DV.fiber;
+      DAILY_VALUE_PRESETS.custom.protein = DEFAULT_CUSTOM_DV.protein;
+      document.getElementById('custom-dv-satfat-input').value = DEFAULT_CUSTOM_DV.satFat;
+      document.getElementById('custom-dv-fiber-input').value = DEFAULT_CUSTOM_DV.fiber;
+      document.getElementById('custom-dv-protein-input').value = DEFAULT_CUSTOM_DV.protein;
       document.getElementById('usda-api-key-input').value = DEFAULT_USDA_API_KEY;
       document.getElementById('gemini-api-key-input').value = '';
       try {
+        localStorage.removeItem(CUSTOM_DV_STORAGE_KEY);
         localStorage.setItem('slopstats-usda-api-key', DEFAULT_USDA_API_KEY);
         localStorage.removeItem('slopstats-gemini-api-key');
       } catch (e) {
         // Ignore storage errors
       }
+      setDvMode(dvMode, true);
       const msg = document.getElementById('settings-saved-msg');
       msg.classList.remove('hidden');
       lucide.createIcons();
@@ -1752,6 +1914,11 @@
         } else {
           document.documentElement.classList.add('dark');
         }
+        const savedDvMode = localStorage.getItem(DV_MODE_STORAGE_KEY);
+        if (savedDvMode === 'custom' || savedDvMode === 'fda') {
+          dvMode = savedDvMode;
+        }
+        loadCustomDvTargets();
       } catch (e) {
         document.documentElement.classList.add('dark');
       }
@@ -1765,6 +1932,7 @@
       renderSavedCustomIngredients();
       updateLibraryBadge();
       renderIngredientList();
+      setDvMode(dvMode, false);
       setViewMode(viewMode);
       updateRecipeActionUI();
 
@@ -3926,6 +4094,7 @@ Return:
       let hasEstimatedComponent = false;
 
       for (const item of recipeIngredients) {
+        if (item.hidden) continue;
         const est = estimateIngredientWeightGrams(item);
         if (est.grams !== null && isFinite(est.grams) && est.grams >= 0) {
           rawGrams += est.grams;
@@ -3980,6 +4149,62 @@ Return:
       renderNutrition();
     }
 
+    function setDvMode(mode, shouldRender = true) {
+      dvMode = mode === 'custom' ? 'custom' : 'fda';
+      try {
+        localStorage.setItem(DV_MODE_STORAGE_KEY, dvMode);
+      } catch (_) {
+        // Ignore storage errors
+      }
+
+      const btnFda = document.getElementById('dv-btn-fda');
+      const btnCustom = document.getElementById('dv-btn-custom');
+      const caption = document.getElementById('dv-targets-caption');
+      const dvHeader = document.getElementById('fda-dv-header');
+      const dvFootnote = document.getElementById('fda-dv-footnote');
+      const isCustom = dvMode === 'custom';
+
+      if (btnFda && btnCustom) {
+        btnFda.className = !isCustom
+          ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all bg-emerald-600 text-white shadow-xs cursor-pointer'
+          : 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+        btnCustom.className = isCustom
+          ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all bg-blue-600 text-white shadow-xs cursor-pointer'
+          : 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+      }
+
+      const customTargets = DAILY_VALUE_PRESETS.custom;
+
+      if (caption) {
+        caption.innerHTML = isCustom
+          ? `<span class="font-semibold text-blue-600 dark:text-blue-400">Sat Fat ${customTargets.satFat}g &middot; Fiber ${customTargets.fiber}g &middot; Protein ${customTargets.protein}g</span>`
+          : 'Sat Fat 20g &middot; Fiber 28g &middot; Protein 50g';
+      }
+
+      if (dvHeader) {
+        dvHeader.textContent = isCustom ? '% Daily Value* (Custom)' : '% Daily Value*';
+      }
+
+      if (dvFootnote) {
+        dvFootnote.textContent = isCustom
+          ? `* Custom % Daily Value targets active: Saturated Fat ${customTargets.satFat}g, Dietary Fiber ${customTargets.fiber}g, Protein ${customTargets.protein}g. All other nutrients use standard FDA 2,000-calorie values.`
+          : '* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.';
+      }
+
+      ['fda-satfat-dv', 'fda-fiber-dv', 'fda-protein-dv'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.className = isCustom
+            ? 'font-extrabold text-blue-600 dark:text-blue-400'
+            : 'font-extrabold';
+        }
+      });
+
+      if (shouldRender) {
+        renderNutrition();
+      }
+    }
+
     // View Mode Toggle
     function setViewMode(mode) {
       viewMode = mode;
@@ -4010,13 +4235,57 @@ Return:
       lucide.createIcons();
     }
 
+    // Toggle Ingredient Visibility (exclude/include from nutrition & weight calculations)
+    function toggleIngredientVisibility(uid) {
+      const item = recipeIngredients.find(i => i.uid === uid);
+      if (!item) return;
+      item.hidden = !item.hidden;
+      markRecipeDirty();
+      renderIngredientList();
+      renderNutrition();
+    }
+
+    function showAllIngredients() {
+      let changed = false;
+      recipeIngredients.forEach(item => {
+        if (item.hidden) {
+          item.hidden = false;
+          changed = true;
+        }
+      });
+      if (!changed) return;
+      markRecipeDirty();
+      renderIngredientList();
+      renderNutrition();
+    }
+
     // Render Ingredient List
     function renderIngredientList() {
       const container = document.getElementById('ingredient-list-container');
       const countEl = document.getElementById('ingredient-count');
+      const hiddenBadgeEl = document.getElementById('ingredient-hidden-badge');
+      const showAllBtn = document.getElementById('show-all-btn');
       const clearBtn = document.getElementById('clear-all-btn');
 
-      countEl.textContent = recipeIngredients.length;
+      const hiddenCount = recipeIngredients.filter(i => i.hidden).length;
+      const activeCount = recipeIngredients.length - hiddenCount;
+
+      countEl.textContent = hiddenCount > 0 ? `${activeCount}/${recipeIngredients.length}` : recipeIngredients.length;
+      if (hiddenBadgeEl) {
+        if (hiddenCount > 0) {
+          hiddenBadgeEl.textContent = `${hiddenCount} hidden`;
+          hiddenBadgeEl.classList.remove('hidden');
+        } else {
+          hiddenBadgeEl.classList.add('hidden');
+        }
+      }
+      if (showAllBtn) {
+        if (hiddenCount > 0) {
+          showAllBtn.classList.remove('hidden');
+        } else {
+          showAllBtn.classList.add('hidden');
+        }
+      }
       if (recipeIngredients.length > 0) {
         clearBtn.classList.remove('hidden');
       } else {
@@ -4051,21 +4320,23 @@ Return:
       container.innerHTML = recipeIngredients.map(item => {
         const n = calculateItemNutrition(item);
         const unitLabel = item.unit === 'g' ? 'g' : (item.unit === 'oz' ? 'oz' : item.unit);
+        const isHidden = Boolean(item.hidden);
         return `
-          <div class="px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition-colors">
-            <div class="min-w-0 flex-1">
+          <div class="px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${isHidden ? 'bg-slate-50/80 dark:bg-slate-900/45' : 'hover:bg-slate-50/70 dark:hover:bg-slate-700/30'}">
+            <div class="min-w-0 flex-1 ${isHidden ? 'opacity-55' : ''}">
               <div class="flex items-center gap-2">
-                <span class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(item.name)}</span>
+                <span class="text-sm font-semibold truncate ${isHidden ? 'line-through text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-slate-100'}">${escapeHtml(item.name)}</span>
                 ${item.isCustom ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/70">Custom</span>' : ''}
+                ${isHidden ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Hidden</span>' : ''}
               </div>
-              <div id="item-macro-${item.uid}" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <div id="item-macro-${item.uid}" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 ${isHidden ? 'line-through' : ''}">
                 P: ${r1(n.p)}g · C: ${r1(n.c)}g · F: ${r1(n.f)}g
               </div>
             </div>
 
-            <div class="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3 shrink-0">
+            <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-2.5 shrink-0">
               <!-- Inline Quantity Editor + Convert Button -->
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 ${isHidden ? 'opacity-55' : ''}">
                 <div class="flex items-center bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 gap-1.5">
                   <input
                     type="number"
@@ -4090,19 +4361,32 @@ Return:
               </div>
 
               <!-- Calories -->
-              <div id="item-cal-${item.uid}" class="w-16 text-right text-sm font-bold text-slate-800 dark:text-slate-100">
+              <div id="item-cal-${item.uid}" class="w-16 text-right text-sm font-bold ${isHidden ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
                 ${r0(n.cal)} kcal
               </div>
 
-              <!-- Remove Button -->
-              <button
-                type="button"
-                onclick="removeIngredient(${item.uid})"
-                aria-label="Remove ${escapeHtml(item.name)}"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
-              >
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
+              <!-- Visibility Toggle (Eye / Eye-Off) & Remove Button -->
+              <div class="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onclick="toggleIngredientVisibility(${item.uid})"
+                  title="${isHidden ? 'Show in nutrition facts' : 'Hide from nutrition facts'}"
+                  aria-label="${isHidden ? 'Show' : 'Hide'} ${escapeHtml(item.name)} in nutrition facts"
+                  aria-pressed="${isHidden ? 'true' : 'false'}"
+                  class="p-1.5 rounded-lg transition-colors cursor-pointer ${isHidden ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'}"
+                >
+                  <i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                </button>
+                <button
+                  type="button"
+                  onclick="removeIngredient(${item.uid})"
+                  title="Remove ingredient"
+                  aria-label="Remove ${escapeHtml(item.name)}"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+                >
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -4114,6 +4398,7 @@ Return:
     // Render FDA Nutrition Label & Macro Donut Chart
     function renderNutrition() {
       const totals = recipeIngredients.reduce((acc, item) => {
+        if (item.hidden) return acc;
         const n = calculateItemNutrition(item);
         acc.cal += n.cal;
         acc.p += n.p;
@@ -4227,31 +4512,33 @@ Return:
         sod: totals.sod * scaleFactor,
       };
 
+      const activeDv = DAILY_VALUE_PRESETS[dvMode] || DAILY_VALUE_PRESETS.fda;
+
       document.getElementById('fda-calories').textContent = r0(d.cal);
       document.getElementById('fda-fat').textContent = `${r1(d.f)}g`;
-      document.getElementById('fda-fat-dv').textContent = `${r0((d.f / DAILY_VALUES.fat) * 100)}%`;
+      document.getElementById('fda-fat-dv').textContent = `${r0((d.f / activeDv.fat) * 100)}%`;
 
       document.getElementById('fda-satfat').textContent = `${r1(d.satFat)}g`;
-      document.getElementById('fda-satfat-dv').textContent = `${r0((d.satFat / DAILY_VALUES.satFat) * 100)}%`;
+      document.getElementById('fda-satfat-dv').textContent = `${r0((d.satFat / activeDv.satFat) * 100)}%`;
 
       document.getElementById('fda-transfat').textContent = `${r1(d.transFat)}g`;
 
       document.getElementById('fda-cholesterol').textContent = `${r0(d.cholesterol)}mg`;
-      document.getElementById('fda-cholesterol-dv').textContent = `${r0((d.cholesterol / DAILY_VALUES.cholesterol) * 100)}%`;
+      document.getElementById('fda-cholesterol-dv').textContent = `${r0((d.cholesterol / activeDv.cholesterol) * 100)}%`;
 
       document.getElementById('fda-sodium').textContent = `${r0(d.sod)}mg`;
-      document.getElementById('fda-sodium-dv').textContent = `${r0((d.sod / DAILY_VALUES.sodium) * 100)}%`;
+      document.getElementById('fda-sodium-dv').textContent = `${r0((d.sod / activeDv.sodium) * 100)}%`;
 
       document.getElementById('fda-carbs').textContent = `${r1(d.c)}g`;
-      document.getElementById('fda-carbs-dv').textContent = `${r0((d.c / DAILY_VALUES.carbs) * 100)}%`;
+      document.getElementById('fda-carbs-dv').textContent = `${r0((d.c / activeDv.carbs) * 100)}%`;
 
       document.getElementById('fda-fiber').textContent = `${r1(d.fib)}g`;
-      document.getElementById('fda-fiber-dv').textContent = `${r0((d.fib / DAILY_VALUES.fiber) * 100)}%`;
+      document.getElementById('fda-fiber-dv').textContent = `${r0((d.fib / activeDv.fiber) * 100)}%`;
 
       document.getElementById('fda-sugar').textContent = `${r1(d.sug)}g`;
 
       document.getElementById('fda-protein').textContent = `${r1(d.p)}g`;
-      document.getElementById('fda-protein-dv').textContent = `${r0((d.p / DAILY_VALUES.protein) * 100)}%`;
+      document.getElementById('fda-protein-dv').textContent = `${r0((d.p / activeDv.protein) * 100)}%`;
 
       // Macro Breakdown (Caloric percentages: 4 kcal/g protein, 4 kcal/g carbs, 9 kcal/g fat)
       const pCal = d.p * 4;
@@ -4589,6 +4876,7 @@ Return:
 
     function calculateRecipeSummary(recipe) {
       const totals = (recipe.ingredients || []).reduce((acc, item) => {
+        if (item.hidden) return acc;
         const n = calculateItemNutrition(item);
         acc.cal += n.cal;
         acc.p += n.p;
