@@ -45,7 +45,7 @@ SlopStats is a lightweight, single-file web app for combining recipe ingredients
 ### 🌙 Modern Responsive UI
 - Dark mode by default with a Dark/Light theme toggle (persisted in `localStorage`).
 - Mobile-friendly layout with home-screen web app icon and metadata.
-- Clean blank startup canvas with optional quick sample recipes (`Berry Smoothie`, `Avocado Toast & Eggs`) in the header.
+- Clean blank startup canvas ready for your own recipes.
 
 ---
 

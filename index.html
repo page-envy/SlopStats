@@ -169,7 +169,7 @@
         </div>
       </div>
 
-      <!-- Sample Recipes, Recipe Library, Settings & Theme Toggle -->
+      <!-- Recipe Library, Settings & Theme Toggle -->
       <div class="flex items-center gap-2 overflow-x-auto py-1">
         <button
           type="button"
@@ -180,14 +180,6 @@
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           <span>Recipe Library</span>
           <span id="library-count-badge" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white/20 text-white">0</span>
-        </button>
-        <div class="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0"></div>
-        <span class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider hidden md:inline mr-0.5">Samples:</span>
-        <button onclick="loadSampleRecipe('berry_smoothie')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-200 dark:hover:border-emerald-700/60 transition-colors cursor-pointer">
-          Berry Smoothie
-        </button>
-        <button onclick="loadSampleRecipe('avocado_toast')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-200 dark:hover:border-emerald-700/60 transition-colors cursor-pointer">
-          Avocado Toast &amp; Eggs
         </button>
         <div class="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0"></div>
         <button
@@ -4039,7 +4031,7 @@ Return:
               <i data-lucide="utensils" class="w-5 h-5"></i>
             </div>
             <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Your recipe is empty</p>
-            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Search for an ingredient above${hasSaved ? ', load a recipe from your library,' : ''} or try a sample recipe from the top bar.</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">${hasSaved ? 'Search for an ingredient above, add a custom ingredient, or load a recipe from your library.' : 'Search for an ingredient or add a custom ingredient above to get started.'}</p>
             ${hasSaved ? `
               <button
                 type="button"
@@ -4958,52 +4950,6 @@ Return:
         }
       };
       reader.readAsText(file);
-    }
-
-    // Sample Recipes
-    function loadSampleRecipe(key) {
-      const find = (id) => FOOD_DATABASE.find(f => f.id === id);
-
-      if (key === 'berry_smoothie') {
-        activeRecipeId = null;
-        document.getElementById('recipe-name').value = 'Protein Berry Smoothie';
-        document.getElementById('recipe-category').value = 'Other';
-        document.getElementById('recipe-notes').value = '';
-        toggleRecipeNotes(false);
-        servings = 1;
-        document.getElementById('servings-input').value = 1;
-        recipeIngredients = [
-          { uid: idCounter++, isCustom: false, name: find('berries').name, food: find('berries'), qty: 1, unit: 'cup' },
-          { uid: idCounter++, isCustom: false, name: find('banana').name, food: find('banana'), qty: 1, unit: 'unit' },
-          { uid: idCounter++, isCustom: false, name: find('greek_yogurt').name, food: find('greek_yogurt'), qty: 0.75, unit: 'cup' },
-          { uid: idCounter++, isCustom: false, name: find('almond_milk').name, food: find('almond_milk'), qty: 1, unit: 'cup' },
-          { uid: idCounter++, isCustom: false, name: find('chia_seeds').name, food: find('chia_seeds'), qty: 1, unit: 'tbsp' },
-          { uid: idCounter++, isCustom: false, name: find('honey').name, food: find('honey'), qty: 1, unit: 'tsp' },
-        ];
-      } else if (key === 'avocado_toast') {
-        activeRecipeId = null;
-        document.getElementById('recipe-name').value = 'Avocado Toast & Eggs';
-        document.getElementById('recipe-category').value = 'Other';
-        document.getElementById('recipe-notes').value = '';
-        toggleRecipeNotes(false);
-        servings = 1;
-        document.getElementById('servings-input').value = 1;
-        recipeIngredients = [
-          { uid: idCounter++, isCustom: false, name: find('sourdough_bread').name, food: find('sourdough_bread'), qty: 2, unit: 'unit' },
-          { uid: idCounter++, isCustom: false, name: find('avocado').name, food: find('avocado'), qty: 0.5, unit: 'unit' },
-          { uid: idCounter++, isCustom: false, name: find('eggs').name, food: find('eggs'), qty: 2, unit: 'unit' },
-          { uid: idCounter++, isCustom: false, name: find('tomatoes').name, food: find('tomatoes'), qty: 0.5, unit: 'unit' },
-          { uid: idCounter++, isCustom: false, name: find('olive_oil').name, food: find('olive_oil'), qty: 1, unit: 'tsp' },
-        ];
-      } else {
-        return;
-      }
-
-      hasUnsavedChanges = true;
-      document.getElementById('recipe-save-error').classList.add('hidden');
-      renderIngredientList();
-      renderNutrition();
-      updateRecipeActionUI();
     }
   </script>
 </body>
