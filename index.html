@@ -158,29 +158,56 @@
 
   <!-- Top Navigation Header -->
   <header class="bg-white dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 backdrop-blur-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick="setMainView('daily')"
+        class="flex items-center gap-3 text-left shrink-0 cursor-pointer group"
+      >
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/30 group-hover:brightness-105 transition-all">
           <i data-lucide="soup" class="w-5 h-5"></i>
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 dark:text-white leading-tight tracking-tight">SlopStats</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Chilis, Stews &amp; Soups Nutrition Tracker</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden md:block">Chilis, Stews &amp; Soups Nutrition Tracker</p>
         </div>
-      </div>
+      </button>
 
-      <!-- Daily Log, Recipe Library, Settings & Theme Toggle -->
+      <!-- Primary View Switcher + Utility Actions -->
       <div class="flex items-center gap-2 overflow-x-auto py-1">
-        <button
-          type="button"
-          onclick="openDailyLogDrawer()"
-          id="open-daily-log-btn"
-          class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white shadow-sm shadow-blue-600/20 flex items-center gap-1.5 transition-colors cursor-pointer"
-        >
-          <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
-          <span>Daily Log</span>
-          <span id="daily-log-count-badge" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white/20 text-white">0</span>
-        </button>
+        <nav aria-label="Main Views" class="inline-flex items-center bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 rounded-xl p-1 gap-1 shrink-0">
+          <button
+            type="button"
+            id="nav-tab-daily"
+            onclick="setMainView('daily')"
+            class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+            <span>Daily Log</span>
+            <span id="daily-log-count-badge" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white/20 text-white">0</span>
+          </button>
+          <button
+            type="button"
+            id="nav-tab-lookup"
+            onclick="setMainView('lookup')"
+            class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            <span>Food Lookup</span>
+          </button>
+          <button
+            type="button"
+            id="nav-tab-recipe"
+            onclick="setMainView('recipe')"
+            class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
+            <span>Recipe Builder</span>
+          </button>
+        </nav>
+
+        <div class="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0"></div>
+
         <button
           type="button"
           onclick="openLibraryDrawer()"
@@ -188,10 +215,9 @@
           class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/20 flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-          <span>Recipe Library</span>
-          <span id="library-count-badge" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white/20 text-white">0</span>
+          <span class="hidden sm:inline">Library</span>
+          <span id="library-count-badge" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white/20 text-white">0</span>
         </button>
-        <div class="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0"></div>
         <button
           type="button"
           onclick="openSettingsModal()"
@@ -217,9 +243,266 @@
     </div>
   </header>
 
-  <!-- Main Content Grid -->
+  <!-- Main Content Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1 (DEFAULT): DAILY LOG & NUTRIENT GAUGES                       -->
+    <!-- =================================================================== -->
+    <div id="view-daily" class="space-y-6">
+      <!-- Top Control Bar: Date Navigator + Quick Actions -->
+      <div class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="shiftDailyLogDate(-1)"
+              aria-label="Previous day"
+              class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <input
+              type="date"
+              id="daily-log-date-input"
+              onchange="setDailyLogDate(this.value)"
+              class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer"
+            />
+            <button
+              type="button"
+              onclick="shiftDailyLogDate(1)"
+              aria-label="Next day"
+              class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <button
+              type="button"
+              id="daily-log-today-btn"
+              onclick="jumpDailyLogToToday()"
+              class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
+            >
+              Today
+            </button>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="daily-log-targets-mode" class="text-slate-500 dark:text-slate-400 font-medium"></span>
+            <button
+              type="button"
+              onclick="openSettingsModal('dv')"
+              class="font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+            >
+              Edit Goals
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onclick="setMainView('lookup')"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            Food Lookup
+          </button>
+          <button
+            type="button"
+            onclick="openNewRecipeScreen()"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            New Recipe
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Dashboard Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- LEFT (7 cols): Gauges + Daily Totals + Logged Items -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- 3 Semicircular Nutrient Gauges Card -->
+          <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Daily Nutrient Gauges</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Protein &amp; Fiber goals vs. Saturated Fat limit for <strong id="daily-log-date-label" class="text-slate-700 dark:text-slate-200">Today</strong></p>
+              </div>
+              <div class="inline-flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 shrink-0">
+                <button
+                  type="button"
+                  id="daily-dv-btn-fda"
+                  onclick="setDvMode('fda')"
+                  class="px-2 py-1 rounded-md text-[11px] font-semibold transition-all bg-emerald-600 text-white cursor-pointer"
+                >
+                  FDA
+                </button>
+                <button
+                  type="button"
+                  id="daily-dv-btn-custom"
+                  onclick="setDvMode('custom')"
+                  class="px-2 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 cursor-pointer"
+                >
+                  Custom
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5" id="daily-log-gauges">
+              <!-- Populated dynamically: Protein, Fiber, Saturated Fat gauges -->
+            </div>
+
+            <!-- Compact Daily Totals Strip -->
+            <div class="grid grid-cols-4 gap-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/70 p-3 text-center">
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Calories</div>
+                <div id="daily-total-cal" class="text-base font-extrabold text-slate-900 dark:text-white">0</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Carbs</div>
+                <div id="daily-total-carbs" class="text-base font-bold text-slate-800 dark:text-slate-200">0g</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Fat</div>
+                <div id="daily-total-fat" class="text-base font-bold text-slate-800 dark:text-slate-200">0g</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sodium</div>
+                <div id="daily-total-sodium" class="text-base font-bold text-slate-800 dark:text-slate-200">0mg</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Logged Items Card -->
+          <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-700/80 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Logged Items</h2>
+                <span id="daily-log-day-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">0 items</span>
+              </div>
+              <div id="daily-log-clear-wrap">
+                <button
+                  type="button"
+                  id="daily-log-clear-btn"
+                  onclick="requestClearDailyLogDay()"
+                  class="hidden text-xs font-semibold text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  Clear Day
+                </button>
+                <div id="daily-log-clear-confirm" class="hidden flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">Clear day?</span>
+                  <button type="button" onclick="confirmClearDailyLogDay()" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Yes</button>
+                  <button type="button" onclick="cancelClearDailyLogDay()" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
+                </div>
+              </div>
+            </div>
+            <div id="daily-log-entries-list" class="p-4 sm:p-5 space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT (5 cols): Log a Meal Form + Quick Recipes -->
+        <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+          <!-- Log a Meal or Item Card -->
+          <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Log a Meal or Item</h2>
+              <span class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">Recipes &amp; Custom Items</span>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label for="log-item-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Recipe or Saved Item</label>
+                <select
+                  id="log-item-select"
+                  onchange="onLogItemSelectionChange()"
+                  class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 cursor-pointer"
+                >
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="log-meal-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Meal</label>
+                  <select
+                    id="log-meal-select"
+                    class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                  >
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch" selected>Lunch</option>
+                    <option value="Dinner">Dinner</option>
+                    <option value="Snack">Snack</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="log-portion-mode" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Portion Type</label>
+                  <select
+                    id="log-portion-mode"
+                    onchange="onLogPortionModeChange()"
+                    class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                  >
+                    <option value="serving">Servings</option>
+                    <option value="g">Weight (g) est.</option>
+                    <option value="oz">Weight (oz) est.</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 items-end">
+                <div>
+                  <label for="log-portion-qty" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="log-portion-qty-label">Servings</label>
+                  <input
+                    type="number"
+                    id="log-portion-qty"
+                    value="1"
+                    min="0.01"
+                    step="any"
+                    oninput="updateLogEntryPreview()"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onclick="addEntryToDailyLog()"
+                  class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-sm font-semibold rounded-xl shadow-sm shadow-blue-600/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  Log Item
+                </button>
+              </div>
+            </div>
+
+            <p id="log-entry-preview" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            <p id="log-entry-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></p>
+          </section>
+
+          <!-- Quick Saved Recipes Card -->
+          <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Your Saved Recipes</h3>
+              <button
+                type="button"
+                onclick="openLibraryDrawer()"
+                class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+              >
+                Manage Library
+              </button>
+            </div>
+            <div id="daily-quick-recipes" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: RECIPE BUILDER                                              -->
+    <!-- =================================================================== -->
+    <div id="view-recipe" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
       <!-- LEFT COLUMN (7 cols on desktop): Setup, Add Ingredient, Ingredient List -->
       <div class="lg:col-span-7 space-y-6">
@@ -1054,7 +1337,7 @@
             </button>
             <button
               type="button"
-              onclick="openDailyLogDrawer()"
+              onclick="setMainView('daily')"
               title="Open Daily Log & Gauges"
               class="shrink-0 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -1137,6 +1420,277 @@
 
       </div>
     </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: STANDALONE FOOD NUTRITION LOOKUP                            -->
+    <!-- =================================================================== -->
+    <div id="view-lookup" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <!-- LEFT COLUMN (7 cols): Search & Results List -->
+      <div class="lg:col-span-7 space-y-5">
+        <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-700/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Food Nutrition Lookup</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Search any food to inspect its Nutrition Facts without adding it to a recipe.</p>
+              </div>
+            </div>
+
+            <!-- Source Filter Chips -->
+            <div class="flex flex-wrap items-center gap-1.5" id="lookup-source-chips">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">Source:</span>
+              <button type="button" data-lookup-source="all" onclick="setLookupSource('all')" class="lookup-source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white border border-emerald-600 shadow-xs cursor-pointer">All (Local + APIs)</button>
+              <button type="button" data-lookup-source="local" onclick="setLookupSource('local')" class="lookup-source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 cursor-pointer">Local &amp; Custom</button>
+              <button type="button" data-lookup-source="usda" onclick="setLookupSource('usda')" class="lookup-source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-blue-400 cursor-pointer">USDA</button>
+              <button type="button" data-lookup-source="off" onclick="setLookupSource('off')" class="lookup-source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-amber-400 cursor-pointer">Open Food Facts</button>
+            </div>
+
+            <!-- Search Input -->
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="lookup-search-input"
+                  placeholder="Look up chicken breast, greek yogurt, avocado, black beans..."
+                  autocomplete="off"
+                  oninput="handleLookupSearchInput(this.value)"
+                  onkeydown="if (event.key === 'Enter') { event.preventDefault(); triggerLookupSearch(true); }"
+                  class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                />
+                <button
+                  type="button"
+                  id="lookup-clear-btn"
+                  onclick="clearLookupSearch()"
+                  class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <button
+                type="button"
+                id="lookup-search-btn"
+                onclick="triggerLookupSearch(true)"
+                class="shrink-0 px-4 py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 active:scale-[0.98] text-white text-sm font-semibold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Search</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Scrollable Results -->
+          <div id="lookup-results-header" class="px-5 py-2.5 bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-700/80 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <span id="lookup-results-summary">Browse foods below or search live APIs</span>
+          </div>
+          <div id="lookup-results-list" class="divide-y divide-slate-100 dark:divide-slate-700/60 max-h-[540px] overflow-y-auto">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): Standalone FDA Nutrition Label & Macro Breakdown -->
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+        <!-- Empty State before a food is selected -->
+        <section id="lookup-empty-state" class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-8 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/70 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Select a food to inspect</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+            Click any item from the list on the left to view its full FDA-style Nutrition Facts label and macro breakdown for any quantity or unit.
+          </p>
+        </section>
+
+        <!-- Active Lookup Nutrition Facts & Controls -->
+        <div id="lookup-detail-wrap" class="hidden space-y-6">
+          <!-- Serving Quantity & Unit Controls -->
+          <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span id="lookup-selected-badge" class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded">Local</span>
+                  <h3 id="lookup-selected-name" class="text-sm font-bold text-slate-900 dark:text-white truncate"></h3>
+                </div>
+                <p id="lookup-selected-category" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2.5">
+              <div class="col-span-5">
+                <label for="lookup-qty" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Quantity</label>
+                <input
+                  type="number"
+                  id="lookup-qty"
+                  value="100"
+                  min="0.01"
+                  step="any"
+                  oninput="renderLookupNutrition()"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div class="col-span-7">
+                <label for="lookup-unit" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Unit</label>
+                <select
+                  id="lookup-unit"
+                  onchange="renderLookupNutrition()"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                >
+                  <option value="g">grams (g)</option>
+                  <option value="oz">ounces (oz)</option>
+                  <option value="lb">pounds (lb)</option>
+                  <option value="cup">cups</option>
+                  <option value="tbsp">tablespoons (tbsp)</option>
+                  <option value="tsp">teaspoons (tsp)</option>
+                  <option value="fl oz">fluid ounces (fl oz)</option>
+                  <option value="ml">milliliters (ml)</option>
+                  <option value="unit">pieces / units</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Optional Quick Actions (neither is required to view facts!) -->
+            <div class="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onclick="logLookupFoodToToday()"
+                class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm shadow-blue-600/20 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                Log to Today
+              </button>
+              <button
+                type="button"
+                onclick="addLookupFoodToRecipe()"
+                class="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Add to Recipe
+              </button>
+            </div>
+          </section>
+
+          <!-- Lookup FDA Nutrition Facts Label -->
+          <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 flex flex-col items-center gap-3">
+            <div class="w-full max-w-[340px] flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">% Daily Value</span>
+              <div class="inline-flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5">
+                <button type="button" id="lookup-dv-btn-fda" onclick="setDvMode('fda')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all bg-emerald-600 text-white cursor-pointer">FDA Standard</button>
+                <button type="button" id="lookup-dv-btn-custom" onclick="setDvMode('custom')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 cursor-pointer">Custom</button>
+              </div>
+            </div>
+
+            <div class="fda-label w-full max-w-[340px] p-3 leading-snug rounded-md">
+              <h2 class="text-[28px] font-black tracking-tight leading-none mb-0.5">Nutrition Facts</h2>
+              <div class="fda-thin-bar my-1"></div>
+
+              <div class="flex justify-between items-baseline text-[15px] font-extrabold leading-tight">
+                <span>Serving size</span>
+                <span id="lookup-fda-serving-size">100 g</span>
+              </div>
+
+              <div class="fda-thick-bar my-1.5"></div>
+
+              <div class="flex justify-between items-end">
+                <div>
+                  <div class="text-[12px] font-extrabold">Amount per serving</div>
+                  <div class="text-[24px] font-black leading-none">Calories</div>
+                </div>
+                <div id="lookup-fda-calories" class="text-[40px] font-black leading-none tracking-tight">0</div>
+              </div>
+
+              <div class="fda-medium-bar my-1.5"></div>
+              <div id="lookup-fda-dv-header" class="text-right text-[12px] font-extrabold border-b border-slate-700 dark:border-slate-500 pb-0.5">% Daily Value*</div>
+
+              <div class="flex justify-between items-center py-1 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+                <span><strong class="font-extrabold">Total Fat</strong> <span id="lookup-fda-fat">0g</span></span>
+                <strong id="lookup-fda-fat-dv" class="font-extrabold">0%</strong>
+              </div>
+              <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+                <span>Saturated Fat <span id="lookup-fda-satfat">0g</span></span>
+                <strong id="lookup-fda-satfat-dv" class="font-extrabold">0%</strong>
+              </div>
+              <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+                <span><em class="italic">Trans</em> Fat <span id="lookup-fda-transfat">0g</span></span>
+                <span></span>
+              </div>
+              <div class="flex justify-between items-center py-1 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+                <span><strong class="font-extrabold">Cholesterol</strong> <span id="lookup-fda-cholesterol">0mg</span></span>
+                <strong id="lookup-fda-cholesterol-dv" class="font-extrabold">0%</strong>
+              </div>
+              <div class="flex justify-between items-center py-1 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+                <span><strong class="font-extrabold">Sodium</strong> <span id="lookup-fda-sodium">0mg</span></span>
+                <strong id="lookup-fda-sodium-dv" class="font-extrabold">0%</strong>
+              </div>
+              <div class="flex justify-between items-center py-1 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+                <span><strong class="font-extrabold">Total Carbohydrate</strong> <span id="lookup-fda-carbs">0g</span></span>
+                <strong id="lookup-fda-carbs-dv" class="font-extrabold">0%</strong>
+              </div>
+              <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-400 dark:border-slate-700 text-[14px]">
+                <span>Dietary Fiber <span id="lookup-fda-fiber">0g</span></span>
+                <strong id="lookup-fda-fiber-dv" class="font-extrabold">0%</strong>
+              </div>
+              <div class="flex justify-between items-center py-1 pl-5 border-b border-slate-700 dark:border-slate-500 text-[14px]">
+                <span>Total Sugars <span id="lookup-fda-sugar">0g</span></span>
+                <span></span>
+              </div>
+              <div class="flex justify-between items-center py-1 text-[14px]">
+                <span><strong class="font-extrabold">Protein</strong> <span id="lookup-fda-protein">0g</span></span>
+                <strong id="lookup-fda-protein-dv" class="font-extrabold">0%</strong>
+              </div>
+
+              <div class="fda-thick-bar my-1"></div>
+              <p id="lookup-fda-dv-footnote" class="text-[10.5px] leading-tight text-slate-700 dark:text-slate-400 mt-1.5">
+                * The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.
+              </p>
+            </div>
+          </section>
+
+          <!-- Lookup Macro Breakdown Card -->
+          <section class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-5 sm:p-6">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-4">Macro Breakdown</h2>
+            <div class="flex items-center gap-6">
+              <div class="relative w-28 h-28 shrink-0">
+                <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                  <circle cx="18" cy="18" r="15.91549430918954" fill="transparent" class="stroke-slate-100 dark:stroke-slate-700" stroke-width="3.6"></circle>
+                  <circle id="lookup-donut-protein" class="donut-segment" cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#10b981" stroke-width="3.6" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                  <circle id="lookup-donut-carbs" class="donut-segment" cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#3b82f6" stroke-width="3.6" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                  <circle id="lookup-donut-fat" class="donut-segment" cx="18" cy="18" r="15.91549430918954" fill="transparent" stroke="#f59e0b" stroke-width="3.6" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                  <span id="lookup-donut-cal" class="text-lg font-extrabold text-slate-900 dark:text-white leading-none">0</span>
+                  <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">kcal</span>
+                </div>
+              </div>
+              <div class="flex-1 space-y-2.5 min-w-0">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Protein</span>
+                    <span class="font-bold text-slate-900 dark:text-white"><span id="lookup-bar-protein-g">0</span>g <span id="lookup-bar-protein-pct" class="text-slate-400 font-medium">(0%)</span></span>
+                  </div>
+                  <div class="h-2 bg-slate-100 dark:bg-slate-700/80 rounded-full overflow-hidden"><div id="lookup-bar-protein-fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Carbs</span>
+                    <span class="font-bold text-slate-900 dark:text-white"><span id="lookup-bar-carbs-g">0</span>g <span id="lookup-bar-carbs-pct" class="text-slate-400 font-medium">(0%)</span></span>
+                  </div>
+                  <div class="h-2 bg-slate-100 dark:bg-slate-700/80 rounded-full overflow-hidden"><div id="lookup-bar-carbs-fill" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Fat</span>
+                    <span class="font-bold text-slate-900 dark:text-white"><span id="lookup-bar-fat-g">0</span>g <span id="lookup-bar-fat-pct" class="text-slate-400 font-medium">(0%)</span></span>
+                  </div>
+                  <div class="h-2 bg-slate-100 dark:bg-slate-700/80 rounded-full overflow-hidden"><div id="lookup-bar-fat-fill" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <footer class="py-5 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 mt-8">
@@ -1524,219 +2078,6 @@
     </div>
   </div>
 
-  <!-- Daily Log & Nutrient Gauges Slide-Over Drawer -->
-  <div id="daily-log-modal" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-950/65 backdrop-blur-xs">
-    <div id="daily-log-drawer" class="bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl h-full flex flex-col">
-      <!-- Drawer Header -->
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-800/60 flex items-center justify-center">
-            <i data-lucide="calendar-check" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Daily Log &amp; Goals</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Track Protein, Fiber &amp; Saturated Fat throughout the day</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onclick="closeDailyLogDrawer()"
-          aria-label="Close Daily Log"
-          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-        >
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Date Navigator -->
-      <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0 bg-slate-50/70 dark:bg-slate-800/40">
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            onclick="shiftDailyLogDate(-1)"
-            aria-label="Previous day"
-            class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-          </button>
-          <input
-            type="date"
-            id="daily-log-date-input"
-            onchange="setDailyLogDate(this.value)"
-            class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer"
-          />
-          <button
-            type="button"
-            onclick="shiftDailyLogDate(1)"
-            aria-label="Next day"
-            class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
-          <button
-            type="button"
-            id="daily-log-today-btn"
-            onclick="jumpDailyLogToToday()"
-            class="hidden ml-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
-          >
-            Today
-          </button>
-        </div>
-        <div class="flex items-center gap-2 text-[11px]">
-          <span id="daily-log-targets-mode" class="text-slate-500 dark:text-slate-400 font-medium"></span>
-          <button
-            type="button"
-            onclick="closeDailyLogDrawer(); openSettingsModal('dv');"
-            class="font-semibold text-blue-600 dark:text-blue-400 underline cursor-pointer"
-          >
-            Goals
-          </button>
-        </div>
-      </div>
-
-      <!-- Scrollable Body: Gauges + Quick Add + Entries -->
-      <div class="flex-1 overflow-y-auto p-5 space-y-5">
-        <!-- 3 Semicircular Nutrient Gauges -->
-        <div class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="daily-log-gauges">
-            <!-- Populated dynamically: Protein, Fiber, Saturated Fat gauges -->
-          </div>
-
-          <!-- Compact Daily Totals Strip -->
-          <div class="grid grid-cols-4 gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 p-2.5 text-center">
-            <div>
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Calories</div>
-              <div id="daily-total-cal" class="text-sm font-extrabold text-slate-900 dark:text-white">0</div>
-            </div>
-            <div>
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Carbs</div>
-              <div id="daily-total-carbs" class="text-sm font-bold text-slate-800 dark:text-slate-200">0g</div>
-            </div>
-            <div>
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Fat</div>
-              <div id="daily-total-fat" class="text-sm font-bold text-slate-800 dark:text-slate-200">0g</div>
-            </div>
-            <div>
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sodium</div>
-              <div id="daily-total-sodium" class="text-sm font-bold text-slate-800 dark:text-slate-200">0mg</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Add to Selected Day -->
-        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Log a Meal or Item</h3>
-            <span id="daily-log-date-label" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">Today</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <div class="sm:col-span-8">
-              <label for="log-item-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Recipe or Saved Item</label>
-              <select
-                id="log-item-select"
-                onchange="onLogItemSelectionChange()"
-                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
-              >
-                <!-- Populated dynamically with Current Editor Recipe, Saved Recipes, and Saved Custom Ingredients -->
-              </select>
-            </div>
-            <div class="sm:col-span-4">
-              <label for="log-meal-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Meal</label>
-              <select
-                id="log-meal-select"
-                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
-              >
-                <option value="Breakfast">Breakfast</option>
-                <option value="Lunch" selected>Lunch</option>
-                <option value="Dinner">Dinner</option>
-                <option value="Snack">Snack</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-            <div class="sm:col-span-4">
-              <label for="log-portion-mode" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Portion Type</label>
-              <select
-                id="log-portion-mode"
-                onchange="onLogPortionModeChange()"
-                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
-              >
-                <option value="serving">Servings</option>
-                <option value="g">Weight (g) est.</option>
-                <option value="oz">Weight (oz) est.</option>
-              </select>
-            </div>
-            <div class="sm:col-span-4">
-              <label for="log-portion-qty" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1" id="log-portion-qty-label">Servings</label>
-              <input
-                type="number"
-                id="log-portion-qty"
-                value="1"
-                min="0.01"
-                step="any"
-                oninput="updateLogEntryPreview()"
-                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-              />
-            </div>
-            <div class="sm:col-span-4">
-              <button
-                type="button"
-                onclick="addEntryToDailyLog()"
-                class="w-full py-2 px-3.5 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-semibold rounded-xl shadow-sm shadow-blue-600/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-              >
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                Log Item
-              </button>
-            </div>
-          </div>
-
-          <p id="log-entry-preview" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
-          <p id="log-entry-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></p>
-        </div>
-
-        <!-- Logged Items List -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Logged Items</h3>
-            <span id="daily-log-day-count" class="text-[11px] font-semibold text-slate-400">0 items</span>
-          </div>
-          <div id="daily-log-entries-list" class="space-y-2">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Drawer Footer -->
-      <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <div id="daily-log-clear-wrap">
-          <button
-            type="button"
-            id="daily-log-clear-btn"
-            onclick="requestClearDailyLogDay()"
-            class="hidden text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            Clear Day
-          </button>
-          <div id="daily-log-clear-confirm" class="hidden flex items-center gap-1.5">
-            <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">Clear this day?</span>
-            <button type="button" onclick="confirmClearDailyLogDay()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Yes</button>
-            <button type="button" onclick="cancelClearDailyLogDay()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
-          </div>
-        </div>
-        <button
-          type="button"
-          onclick="closeDailyLogDrawer()"
-          class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300/80 dark:hover:bg-slate-600 text-slate-800 dark:text-white transition-colors cursor-pointer"
-        >
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
   <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2 transition-all"></div>
 
@@ -1856,6 +2197,13 @@
     let savedCustomIngredients = [];
     let dailyLog = {}; // { 'YYYY-MM-DD': [ { id, name, meal, portionLabel, loggedAt, cal, p, c, f, satFat, transFat, cholesterol, fib, sug, sod } ] }
     let selectedLogDate = '';
+    let mainView = 'daily'; // 'daily' (default), 'lookup', or 'recipe'
+    let lookupSource = 'all';
+    let lookupResults = [];
+    let lookupSelectedFood = null;
+    let lookupDebounceTimer = null;
+    let lookupRequestId = 0;
+    let lookupController = null;
     let pendingDeleteCustomId = null;
     let isAppInitialized = false;
     let activeRecipeId = null;
@@ -2184,6 +2532,8 @@
       setDvMode(dvMode, false);
       setViewMode(viewMode);
       updateRecipeActionUI();
+      document.getElementById('log-meal-select').value = getDefaultMealForTime();
+      setMainView('daily');
 
       // Close dropdown when clicking outside
       document.addEventListener('click', (e) => {
@@ -2210,18 +2560,12 @@
         if (e.target.id === 'convert-unit-modal') closeConvertModal();
       });
 
-      // Close daily log drawer on backdrop click
-      document.getElementById('daily-log-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'daily-log-modal') closeDailyLogDrawer();
-      });
-
       // Close modals/drawers on Escape
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeSettingsModal();
           closeLibraryDrawer();
           closeConvertModal();
-          closeDailyLogDrawer();
         }
       });
     });
@@ -2289,16 +2633,16 @@
     }
 
     function handleLabelPaste(event) {
+      const viewRecipe = document.getElementById('view-recipe');
       const panelCustom = document.getElementById('panel-custom');
       const settingsModal = document.getElementById('settings-modal');
       const libraryModal = document.getElementById('library-modal');
-      const dailyLogModal = document.getElementById('daily-log-modal');
       const convertModal = document.getElementById('convert-unit-modal');
 
+      if (!viewRecipe || viewRecipe.classList.contains('hidden')) return;
       if (!panelCustom || panelCustom.classList.contains('hidden')) return;
       if (settingsModal && !settingsModal.classList.contains('hidden')) return;
       if (libraryModal && !libraryModal.classList.contains('hidden')) return;
-      if (dailyLogModal && !dailyLogModal.classList.contains('hidden')) return;
       if (convertModal && !convertModal.classList.contains('hidden')) return;
 
       const imageFile = extractImageFileFromClipboardData(event.clipboardData);
@@ -4438,14 +4782,24 @@ Return:
       const dvFootnote = document.getElementById('fda-dv-footnote');
       const isCustom = dvMode === 'custom';
 
-      if (btnFda && btnCustom) {
-        btnFda.className = !isCustom
-          ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all bg-emerald-600 text-white shadow-xs cursor-pointer'
-          : 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
-        btnCustom.className = isCustom
-          ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all bg-blue-600 text-white shadow-xs cursor-pointer'
-          : 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
-      }
+      const btnPairs = [
+        ['dv-btn-fda', 'dv-btn-custom'],
+        ['daily-dv-btn-fda', 'daily-dv-btn-custom'],
+        ['lookup-dv-btn-fda', 'lookup-dv-btn-custom']
+      ];
+      btnPairs.forEach(([fdaId, custId]) => {
+        const fEl = document.getElementById(fdaId);
+        const cEl = document.getElementById(custId);
+        if (fEl && cEl) {
+          const pad = fdaId === 'daily-dv-btn-fda' ? 'px-2 py-1' : 'px-2.5 py-1';
+          fEl.className = !isCustom
+            ? `${pad} rounded-md text-[11px] font-semibold transition-all bg-emerald-600 text-white shadow-xs cursor-pointer`
+            : `${pad} rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer`;
+          cEl.className = isCustom
+            ? `${pad} rounded-md text-[11px] font-semibold transition-all bg-blue-600 text-white shadow-xs cursor-pointer`
+            : `${pad} rounded-md text-[11px] font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer`;
+        }
+      });
 
       const customTargets = DAILY_VALUE_PRESETS.custom;
 
@@ -4458,14 +4812,19 @@ Return:
       if (dvHeader) {
         dvHeader.textContent = isCustom ? '% Daily Value* (Custom)' : '% Daily Value*';
       }
-
-      if (dvFootnote) {
-        dvFootnote.textContent = isCustom
-          ? `* Custom % Daily Value targets active: Saturated Fat ${customTargets.satFat}g, Dietary Fiber ${customTargets.fiber}g, Protein ${customTargets.protein}g. All other nutrients use standard FDA 2,000-calorie values.`
-          : '* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.';
+      const lookupDvHeader = document.getElementById('lookup-fda-dv-header');
+      if (lookupDvHeader) {
+        lookupDvHeader.textContent = isCustom ? '% Daily Value* (Custom)' : '% Daily Value*';
       }
 
-      ['fda-satfat-dv', 'fda-fiber-dv', 'fda-protein-dv'].forEach(id => {
+      const footText = isCustom
+        ? `* Custom % Daily Value targets active: Saturated Fat ${customTargets.satFat}g, Dietary Fiber ${customTargets.fiber}g, Protein ${customTargets.protein}g. All other nutrients use standard FDA 2,000-calorie values.`
+        : '* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.';
+      if (dvFootnote) dvFootnote.textContent = footText;
+      const lookupDvFootnote = document.getElementById('lookup-fda-dv-footnote');
+      if (lookupDvFootnote) lookupDvFootnote.textContent = footText;
+
+      ['fda-satfat-dv', 'fda-fiber-dv', 'fda-protein-dv', 'lookup-fda-satfat-dv', 'lookup-fda-fiber-dv', 'lookup-fda-protein-dv'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.className = isCustom
@@ -4476,10 +4835,8 @@ Return:
 
       if (shouldRender) {
         renderNutrition();
-        const dailyModal = document.getElementById('daily-log-modal');
-        if (dailyModal && !dailyModal.classList.contains('hidden')) {
-          renderDailyLog();
-        }
+        renderDailyLog();
+        if (lookupSelectedFood) renderLookupNutrition();
       }
     }
 
@@ -4927,6 +5284,10 @@ Return:
       const drawerBadge = document.getElementById('library-drawer-count');
       if (headerBadge) headerBadge.textContent = count;
       if (drawerBadge) drawerBadge.textContent = count;
+      if (isAppInitialized && mainView === 'daily') {
+        renderDailyQuickRecipes();
+        populateLogItemSelect();
+      }
     }
 
     function toggleRecipeNotes(forceState) {
@@ -5133,6 +5494,7 @@ Return:
 
     function startNewRecipeFromDrawer() {
       closeLibraryDrawer();
+      setMainView('recipe');
       startNewRecipe();
     }
 
@@ -5398,6 +5760,7 @@ Return:
       renderNutrition();
       updateRecipeActionUI();
       closeLibraryDrawer();
+      setMainView('recipe');
       showToast(`Loaded "${recipe.name}"`, 'info');
     }
 
@@ -5645,21 +6008,126 @@ Return:
       if (badge) badge.textContent = todayCount;
     }
 
-    function openDailyLogDrawer() {
-      if (!selectedLogDate) selectedLogDate = getLocalDateKey();
-      document.getElementById('daily-log-date-input').value = selectedLogDate;
-      document.getElementById('log-meal-select').value = getDefaultMealForTime();
-      document.getElementById('log-entry-error').classList.add('hidden');
-      cancelClearDailyLogDay();
-      populateLogItemSelect();
-      renderDailyLog();
-      document.getElementById('daily-log-modal').classList.remove('hidden');
+    // =========================================================================
+    // Main View Navigation (Daily Log default, Food Lookup, Recipe Builder)
+    // =========================================================================
+    function setMainView(view) {
+      mainView = (view === 'recipe' || view === 'lookup') ? view : 'daily';
+
+      const views = {
+        daily: document.getElementById('view-daily'),
+        lookup: document.getElementById('view-lookup'),
+        recipe: document.getElementById('view-recipe')
+      };
+      Object.entries(views).forEach(([key, el]) => {
+        if (!el) return;
+        if (key === mainView) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      const activeStyles = {
+        daily: 'shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer',
+        lookup: 'shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 text-white shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer',
+        recipe: 'shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 text-white shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer'
+      };
+      const inactiveStyle = 'shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer';
+
+      ['daily', 'lookup', 'recipe'].forEach(key => {
+        const btn = document.getElementById(`nav-tab-${key}`);
+        if (btn) btn.className = key === mainView ? activeStyles[key] : inactiveStyle;
+      });
+
+      if (mainView === 'daily') {
+        if (!selectedLogDate) selectedLogDate = getLocalDateKey();
+        document.getElementById('daily-log-date-input').value = selectedLogDate;
+        document.getElementById('log-entry-error').classList.add('hidden');
+        cancelClearDailyLogDay();
+        populateLogItemSelect();
+        renderDailyLog();
+        renderDailyQuickRecipes();
+      } else if (mainView === 'lookup') {
+        const q = (document.getElementById('lookup-search-input')?.value || '').trim();
+        if (!q && lookupResults.length === 0) {
+          renderLookupResultsList(getLocalAndCustomSearchItems(''));
+        } else if (!q) {
+          renderLookupResultsList(getLocalAndCustomSearchItems(''));
+        }
+        if (lookupSelectedFood) renderLookupNutrition();
+      }
+
       lucide.createIcons();
     }
 
-    function closeDailyLogDrawer() {
-      cancelClearDailyLogDay();
-      document.getElementById('daily-log-modal').classList.add('hidden');
+    function openNewRecipeScreen() {
+      setMainView('recipe');
+      // If there's no active unsaved draft, start clean; otherwise preserve the draft in progress
+      if (recipeIngredients.length === 0 && !document.getElementById('recipe-name').value.trim()) {
+        startNewRecipe(true);
+      } else if (activeRecipeId && !hasUnsavedChanges) {
+        startNewRecipe(true);
+      } else {
+        document.getElementById('recipe-name').focus();
+      }
+    }
+
+    function renderDailyQuickRecipes() {
+      const container = document.getElementById('daily-quick-recipes');
+      if (!container) return;
+
+      if (recipeLibrary.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-700/80 p-4 text-center space-y-2.5">
+            <p class="text-xs text-slate-500 dark:text-slate-400">No saved recipes yet. Create one to log it with a single click.</p>
+            <button
+              type="button"
+              onclick="openNewRecipeScreen()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Create Recipe
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const recent = [...recipeLibrary]
+        .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0))
+        .slice(0, 5);
+
+      container.innerHTML = recent.map(recipe => {
+        const stats = calculateRecipeSummary(recipe);
+        return `
+          <div class="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900/60 px-3 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(recipe.name)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <strong>${r0(stats.cal)} kcal</strong>/srv &middot; P: ${r1(stats.p)}g &middot; F: ${r1(stats.f)}g
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="logLibraryRecipeToToday('${recipe.id}', event)"
+                class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer"
+              >
+                + Log
+              </button>
+              <button
+                type="button"
+                onclick="loadRecipeFromLibrary('${recipe.id}')"
+                title="Open in Recipe Builder"
+                class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
     }
 
     function setDailyLogDate(dateKey) {
@@ -5947,10 +6415,7 @@ Return:
       const todayKey = getLocalDateKey();
       selectedLogDate = todayKey;
       pushDailyLogEntry(todayKey, res.entry);
-      const dailyModal = document.getElementById('daily-log-modal');
-      if (dailyModal && !dailyModal.classList.contains('hidden')) {
-        renderDailyLog();
-      }
+      renderDailyLog();
       showToast(`Logged "${name}" (${res.entry.portionLabel}) to Today`);
     }
 
@@ -5964,8 +6429,10 @@ Return:
         showToast(res.error || 'Could not log recipe.', 'error');
         return;
       }
-      pushDailyLogEntry(getLocalDateKey(), res.entry);
-      showToast(`Logged 1 serving of "${recipe.name}" to Today`);
+      const targetDate = mainView === 'daily' ? (selectedLogDate || getLocalDateKey()) : getLocalDateKey();
+      pushDailyLogEntry(targetDate, res.entry);
+      renderDailyLog();
+      showToast(`Logged 1 serving of "${recipe.name}" to ${formatDisplayDateLabel(targetDate)}`);
     }
 
     function removeDailyLogEntry(entryId) {
@@ -6223,6 +6690,409 @@ Return:
       `).join('');
 
       lucide.createIcons();
+    }
+
+    // =========================================================================
+    // Standalone Food Lookup View (Inspect Nutrition Facts Without a Recipe)
+    // =========================================================================
+    function setLookupButtonLoading(isLoading) {
+      const btn = document.getElementById('lookup-search-btn');
+      if (!btn) return;
+      btn.innerHTML = isLoading
+        ? '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span class="hidden sm:inline">Search</span>'
+        : '<i data-lucide="search" class="w-4 h-4"></i><span class="hidden sm:inline">Search</span>';
+      lucide.createIcons();
+    }
+
+    function cancelLookupSearch() {
+      if (lookupDebounceTimer) {
+        clearTimeout(lookupDebounceTimer);
+        lookupDebounceTimer = null;
+      }
+      lookupRequestId++;
+      if (lookupController) {
+        lookupController.abort();
+        lookupController = null;
+      }
+      setLookupButtonLoading(false);
+    }
+
+    function setLookupSource(source) {
+      lookupSource = source;
+      document.querySelectorAll('.lookup-source-chip').forEach(btn => {
+        const isSelected = btn.dataset.lookupSource === source;
+        btn.className = isSelected
+          ? 'lookup-source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white border border-emerald-600 shadow-xs cursor-pointer'
+          : 'lookup-source-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 cursor-pointer';
+      });
+
+      const q = (document.getElementById('lookup-search-input')?.value || '').trim();
+      if (q.length > 0) {
+        triggerLookupSearch(true);
+      } else {
+        cancelLookupSearch();
+        if (source === 'local' || source === 'all') {
+          renderLookupResultsList(getLocalAndCustomSearchItems(''));
+        } else {
+          renderLookupResultsList([], {
+            emptyHint: `Type a food name above and press Enter or click Search to query ${source === 'usda' ? 'USDA FoodData Central' : 'Open Food Facts'}.`
+          });
+        }
+      }
+    }
+
+    function handleLookupSearchInput(query) {
+      cancelLookupSearch();
+      const clearBtn = document.getElementById('lookup-clear-btn');
+      if (clearBtn) {
+        if (query.trim().length > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+
+      const q = query.toLowerCase().trim();
+      if (lookupSource === 'local' || !q) {
+        renderLookupResultsList(getLocalAndCustomSearchItems(q));
+        return;
+      }
+
+      if (lookupSource === 'all') {
+        const localMatches = getLocalAndCustomSearchItems(q);
+        renderLookupResultsList(localMatches, q.length >= 2 ? { loadingMessage: 'Searching USDA & Open Food Facts...' } : {});
+      }
+
+      if (q.length >= 2) {
+        lookupDebounceTimer = setTimeout(() => {
+          triggerLookupSearch(false);
+        }, 550);
+      }
+    }
+
+    function clearLookupSearch() {
+      cancelLookupSearch();
+      document.getElementById('lookup-search-input').value = '';
+      document.getElementById('lookup-clear-btn').classList.add('hidden');
+      handleLookupSearchInput('');
+      document.getElementById('lookup-search-input').focus();
+    }
+
+    async function triggerLookupSearch(isManual) {
+      cancelLookupSearch();
+      const q = (document.getElementById('lookup-search-input')?.value || '').trim();
+      if (!q) {
+        renderLookupResultsList(getLocalAndCustomSearchItems(''));
+        return;
+      }
+
+      const localMatches = (lookupSource === 'all' || lookupSource === 'local')
+        ? getLocalAndCustomSearchItems(q)
+        : [];
+
+      if (lookupSource === 'local') {
+        renderLookupResultsList(localMatches);
+        return;
+      }
+
+      const reqId = ++lookupRequestId;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      lookupController = controller;
+      const signal = controller ? controller.signal : null;
+
+      setLookupButtonLoading(true);
+      const loadingLabel = lookupSource === 'usda'
+        ? 'Searching USDA FoodData Central...'
+        : lookupSource === 'off'
+          ? 'Searching Open Food Facts...'
+          : 'Searching USDA & Open Food Facts...';
+      renderLookupResultsList(localMatches, { loadingMessage: loadingLabel });
+
+      const tasks = [];
+      const errors = [];
+
+      if (lookupSource === 'all' || lookupSource === 'usda') {
+        tasks.push(
+          searchUsdaApi(q, signal).catch(err => {
+            if (err && err.name === 'AbortError') return [];
+            errors.push(`USDA: ${err.message || 'Request failed'}`);
+            return [];
+          })
+        );
+      }
+      if (lookupSource === 'all' || lookupSource === 'off') {
+        tasks.push(
+          searchOpenFoodFactsApi(q, signal).catch(err => {
+            if (err && err.name === 'AbortError') return [];
+            errors.push(`Open Food Facts: ${err.message || 'Request failed'}`);
+            return [];
+          })
+        );
+      }
+
+      try {
+        const apiResultArrays = await Promise.all(tasks);
+        if (reqId !== lookupRequestId) return;
+        const combined = [...localMatches, ...apiResultArrays.flat()];
+        renderLookupResultsList(combined, { errors });
+      } finally {
+        if (reqId === lookupRequestId) {
+          lookupController = null;
+          setLookupButtonLoading(false);
+        }
+      }
+    }
+
+    function renderLookupResultsList(items, options = {}) {
+      lookupResults = items;
+      const listEl = document.getElementById('lookup-results-list');
+      const summaryEl = document.getElementById('lookup-results-summary');
+      if (!listEl) return;
+
+      const customCount = items.filter(i => i.source === 'custom').length;
+      const localCount = items.filter(i => i.source === 'local').length;
+      const usdaCount = items.filter(i => i.source === 'usda').length;
+      const offCount = items.filter(i => i.source === 'off').length;
+
+      const summaryParts = [];
+      if (customCount > 0) summaryParts.push(`${customCount} Custom`);
+      if (localCount > 0) summaryParts.push(`${localCount} Local`);
+      if (usdaCount > 0) summaryParts.push(`${usdaCount} USDA`);
+      if (offCount > 0) summaryParts.push(`${offCount} OFF`);
+
+      if (summaryEl) {
+        summaryEl.textContent = `${items.length} result${items.length === 1 ? '' : 's'}${summaryParts.length ? ` • ${summaryParts.join(', ')}` : ''}`;
+      }
+
+      const parts = [];
+      if (options.loadingMessage) {
+        parts.push(`
+          <div class="px-5 py-2.5 bg-emerald-50/60 dark:bg-emerald-950/30 text-xs font-medium text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+            <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-emerald-500"></i>
+            ${escapeHtml(options.loadingMessage)}
+          </div>
+        `);
+      }
+      if (options.errors && options.errors.length > 0) {
+        parts.push(`
+          <div class="px-5 py-2 bg-rose-50 dark:bg-rose-950/40 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+            ${options.errors.map(e => escapeHtml(e)).join(' &bull; ')}
+          </div>
+        `);
+      }
+
+      if (items.length === 0 && !options.loadingMessage) {
+        parts.push(`
+          <div class="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+            ${escapeHtml(options.emptyHint || 'No matching foods found. Try another keyword or switch sources above.')}
+          </div>
+        `);
+      } else {
+        parts.push(items.map((food, idx) => {
+          const isSelected = lookupSelectedFood && lookupSelectedFood.id === food.id;
+          return `
+            <button
+              type="button"
+              onclick="selectLookupFoodByIndex(${idx})"
+              class="w-full text-left px-5 py-3.5 transition-colors flex items-center justify-between gap-3 cursor-pointer ${isSelected ? 'bg-emerald-50/90 dark:bg-emerald-950/50' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30'}"
+            >
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  ${getSourceBadgeHtml(food.source)}
+                  <span class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(food.name)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1">
+                  ${escapeHtml(food.category || '')} &bull; P: ${r1(food.p)}g &middot; C: ${r1(food.c)}g &middot; F: ${r1(food.f)}g
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${r0(food.cal)} kcal</div>
+                <div class="text-[10px] text-slate-400 dark:text-slate-500">${food.source === 'custom' ? `per ${food.customQty} ${escapeHtml(food.customUnit)}` : 'per 100g'}</div>
+              </div>
+            </button>
+          `;
+        }).join(''));
+      }
+
+      listEl.innerHTML = parts.join('');
+      lucide.createIcons();
+    }
+
+    function selectLookupFoodByIndex(index) {
+      const food = lookupResults[index];
+      if (!food) return;
+
+      if (food.source === 'custom' && food.customId) {
+        const saved = savedCustomIngredients.find(c => c.id === food.customId);
+        if (!saved) return;
+        lookupSelectedFood = {
+          id: saved.id,
+          source: 'custom',
+          isCustom: true,
+          name: saved.name,
+          category: 'Saved Custom Ingredient',
+          baseQty: saved.qty,
+          baseUnit: saved.unit,
+          baseNutrition: JSON.parse(JSON.stringify(saved.baseNutrition))
+        };
+      } else {
+        lookupSelectedFood = { ...food, isCustom: false };
+      }
+
+      document.getElementById('lookup-empty-state').classList.add('hidden');
+      document.getElementById('lookup-detail-wrap').classList.remove('hidden');
+
+      const badgeEl = document.getElementById('lookup-selected-badge');
+      if (lookupSelectedFood.source === 'custom') {
+        badgeEl.textContent = 'Custom';
+        badgeEl.className = 'shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/70';
+      } else if (lookupSelectedFood.source === 'usda') {
+        badgeEl.textContent = 'USDA';
+        badgeEl.className = 'shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70';
+      } else if (lookupSelectedFood.source === 'off') {
+        badgeEl.textContent = 'OFF';
+        badgeEl.className = 'shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70';
+      } else {
+        badgeEl.textContent = 'Local';
+        badgeEl.className = 'shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70';
+      }
+
+      document.getElementById('lookup-selected-name').textContent = lookupSelectedFood.name;
+      document.getElementById('lookup-selected-category').textContent = lookupSelectedFood.category || '';
+
+      const unitSelect = document.getElementById('lookup-unit');
+      const qtyInput = document.getElementById('lookup-qty');
+      if (lookupSelectedFood.isCustom) {
+        unitSelect.innerHTML = `<option value="${escapeHtml(lookupSelectedFood.baseUnit)}">${escapeHtml(lookupSelectedFood.baseUnit)}</option>`;
+        unitSelect.value = lookupSelectedFood.baseUnit;
+        qtyInput.value = lookupSelectedFood.baseQty;
+      } else {
+        unitSelect.innerHTML = `
+          <option value="g">grams (g)</option>
+          <option value="oz">ounces (oz)</option>
+          <option value="lb">pounds (lb)</option>
+          <option value="cup">cups</option>
+          <option value="tbsp">tablespoons (tbsp)</option>
+          <option value="tsp">teaspoons (tsp)</option>
+          <option value="fl oz">fluid ounces (fl oz)</option>
+          <option value="ml">milliliters (ml)</option>
+          <option value="unit">pieces / units</option>
+        `;
+        unitSelect.value = 'g';
+        qtyInput.value = '100';
+      }
+
+      renderLookupResultsList(lookupResults);
+      renderLookupNutrition();
+      lucide.createIcons();
+    }
+
+    function getLookupItemSnapshot() {
+      if (!lookupSelectedFood) return null;
+      const qty = Math.max(0, parseFloat(document.getElementById('lookup-qty')?.value) || 0);
+      const unit = document.getElementById('lookup-unit')?.value || 'g';
+      if (lookupSelectedFood.isCustom) {
+        return {
+          isCustom: true,
+          name: lookupSelectedFood.name,
+          qty,
+          baseQty: lookupSelectedFood.baseQty,
+          unit: lookupSelectedFood.baseUnit,
+          baseNutrition: lookupSelectedFood.baseNutrition
+        };
+      }
+      return {
+        isCustom: false,
+        name: lookupSelectedFood.name,
+        food: lookupSelectedFood,
+        qty,
+        unit
+      };
+    }
+
+    function renderLookupNutrition() {
+      const snap = getLookupItemSnapshot();
+      if (!snap) return;
+
+      const d = calculateItemNutrition(snap);
+      const activeDv = DAILY_VALUE_PRESETS[dvMode] || DAILY_VALUE_PRESETS.fda;
+
+      document.getElementById('lookup-fda-serving-size').textContent = `${roundSmartQty(snap.qty)} ${snap.unit}`;
+      document.getElementById('lookup-fda-calories').textContent = r0(d.cal);
+      document.getElementById('lookup-fda-fat').textContent = `${r1(d.f)}g`;
+      document.getElementById('lookup-fda-fat-dv').textContent = `${r0((d.f / activeDv.fat) * 100)}%`;
+      document.getElementById('lookup-fda-satfat').textContent = `${r1(d.satFat)}g`;
+      document.getElementById('lookup-fda-satfat-dv').textContent = `${r0((d.satFat / activeDv.satFat) * 100)}%`;
+      document.getElementById('lookup-fda-transfat').textContent = `${r1(d.transFat)}g`;
+      document.getElementById('lookup-fda-cholesterol').textContent = `${r0(d.cholesterol)}mg`;
+      document.getElementById('lookup-fda-cholesterol-dv').textContent = `${r0((d.cholesterol / activeDv.cholesterol) * 100)}%`;
+      document.getElementById('lookup-fda-sodium').textContent = `${r0(d.sod)}mg`;
+      document.getElementById('lookup-fda-sodium-dv').textContent = `${r0((d.sod / activeDv.sodium) * 100)}%`;
+      document.getElementById('lookup-fda-carbs').textContent = `${r1(d.c)}g`;
+      document.getElementById('lookup-fda-carbs-dv').textContent = `${r0((d.c / activeDv.carbs) * 100)}%`;
+      document.getElementById('lookup-fda-fiber').textContent = `${r1(d.fib)}g`;
+      document.getElementById('lookup-fda-fiber-dv').textContent = `${r0((d.fib / activeDv.fiber) * 100)}%`;
+      document.getElementById('lookup-fda-sugar').textContent = `${r1(d.sug)}g`;
+      document.getElementById('lookup-fda-protein').textContent = `${r1(d.p)}g`;
+      document.getElementById('lookup-fda-protein-dv').textContent = `${r0((d.p / activeDv.protein) * 100)}%`;
+
+      const pCal = d.p * 4;
+      const cCal = d.c * 4;
+      const fCal = d.f * 9;
+      const macroSum = pCal + cCal + fCal;
+      const pPct = macroSum > 0 ? (pCal / macroSum) * 100 : 0;
+      const cPct = macroSum > 0 ? (cCal / macroSum) * 100 : 0;
+      const fPct = macroSum > 0 ? (fCal / macroSum) * 100 : 0;
+
+      document.getElementById('lookup-donut-cal').textContent = r0(d.cal);
+      document.getElementById('lookup-donut-protein').setAttribute('stroke-dasharray', `${pPct} ${100 - pPct}`);
+      document.getElementById('lookup-donut-protein').setAttribute('stroke-dashoffset', '0');
+      document.getElementById('lookup-donut-carbs').setAttribute('stroke-dasharray', `${cPct} ${100 - cPct}`);
+      document.getElementById('lookup-donut-carbs').setAttribute('stroke-dashoffset', `${-pPct}`);
+      document.getElementById('lookup-donut-fat').setAttribute('stroke-dasharray', `${fPct} ${100 - fPct}`);
+      document.getElementById('lookup-donut-fat').setAttribute('stroke-dashoffset', `${-(pPct + cPct)}`);
+
+      document.getElementById('lookup-bar-protein-g').textContent = r1(d.p);
+      document.getElementById('lookup-bar-protein-pct').textContent = `(${r0(pPct)}%)`;
+      document.getElementById('lookup-bar-protein-fill').style.width = `${pPct}%`;
+      document.getElementById('lookup-bar-carbs-g').textContent = r1(d.c);
+      document.getElementById('lookup-bar-carbs-pct').textContent = `(${r0(cPct)}%)`;
+      document.getElementById('lookup-bar-carbs-fill').style.width = `${cPct}%`;
+      document.getElementById('lookup-bar-fat-g').textContent = r1(d.f);
+      document.getElementById('lookup-bar-fat-pct').textContent = `(${r0(fPct)}%)`;
+      document.getElementById('lookup-bar-fat-fill').style.width = `${fPct}%`;
+    }
+
+    function logLookupFoodToToday() {
+      const snap = getLookupItemSnapshot();
+      if (!snap || snap.qty <= 0) {
+        showToast('Enter a valid quantity greater than 0.', 'error');
+        return;
+      }
+      const n = calculateItemNutrition(snap);
+      const entry = scaleTotalsToEntry(
+        snap.name,
+        getDefaultMealForTime(),
+        `${roundSmartQty(snap.qty)} ${snap.unit}`,
+        n,
+        1
+      );
+      pushDailyLogEntry(getLocalDateKey(), entry);
+      renderDailyLog();
+      showToast(`Logged "${snap.name}" (${entry.portionLabel}) to Today`);
+    }
+
+    function addLookupFoodToRecipe() {
+      const snap = getLookupItemSnapshot();
+      if (!snap || snap.qty <= 0) {
+        showToast('Enter a valid quantity greater than 0.', 'error');
+        return;
+      }
+      recipeIngredients.push({
+        ...JSON.parse(JSON.stringify(snap)),
+        uid: idCounter++
+      });
+      markRecipeDirty();
+      renderIngredientList();
+      renderNutrition();
+      showToast(`Added "${snap.name}" (${roundSmartQty(snap.qty)} ${snap.unit}) to Recipe Builder`);
     }
   </script>
 </body>

@@ -8,12 +8,17 @@ SlopStats is a lightweight, single-file web app for combining recipe ingredients
 
 ## ✨ Features
 
-### 📅 Daily Log & Nutrient Gauges
-- **Log Meals Throughout the Day:** Open **Daily Log** from the top bar (or click **Log to Today** under the Nutrition Facts label, or **+ Log** on any saved recipe in the Recipe Library) to record servings or weighed portions (`g` / `oz`) of your recipes and saved custom ingredients by date and meal (`Breakfast`, `Lunch`, `Dinner`, `Snack`).
+### 📅 Daily Log & Nutrient Gauges (Default Home View)
+- **Dashboard Home Screen:** Opens directly to your **Daily Log & Nutrient Gauges**, with quick access to **+ New Recipe**, **Food Lookup**, and **Recipe Builder** from the top navigation bar.
 - **Protein, Fiber & Saturated Fat Gauges:** Live semicircular dial gauges track your daily intake against your active **FDA Standard** or **Custom** targets (configurable in **Settings**) with clear status badges:
   - **Protein & Fiber (minimum goals):** `Not enough` → `Getting close` → `Enough!`
   - **Saturated Fat (upper limit):** `Within limit` → `Near limit` → `Too much!`
+- **Flexible Daily Logging:** Log servings or weighed portions (`g` / `oz`) of your saved recipes, current draft recipe, or saved custom ingredients by date and meal (`Breakfast`, `Lunch`, `Dinner`, `Snack`), or one-click **+ Log** from your saved recipes card, the Recipe Library, or under any Nutrition Facts label.
 - **Day-by-Day Navigation & Backup:** Browse previous days, remove individual entries, or clear a day; all daily logs persist in `localStorage` and are included in JSON **Export / Import**.
+
+### 🔎 Standalone Food Lookup
+- Switch to **Food Lookup** in the top navigation bar to search any food across the built-in Local database, Saved Custom Ingredients, USDA FoodData Central, and Open Food Facts and immediately view its full **FDA Nutrition Facts label** and **Macro Breakdown** for any quantity/unit—without adding anything to a recipe.
+- Includes optional one-click **Log to Today** and **Add to Recipe** buttons if you decide to use the item.
 
 ### 📚 Recipe Library & Auto-Saved Drafts
 - **Save & Organize Recipes:** Store your favorite recipes in `localStorage` with categories (`Chili`, `Stew`, `Soup`, `Meal Prep`, `Other`), optional cooking notes, servings, and optional cooked pot weight.
