@@ -3290,7 +3290,7 @@ Return 0 only when the label actually states 0 or the nutrient is not listed on 
       // Saved custom ingredients keep their exact custom unit/serving and add directly to the recipe
       if (food.source === 'custom' && food.customId) {
         addSavedCustomToRecipe(food.customId);
-        document.getElementById('search-dropdown').classList.add('hidden');
+        resetIngredientSearchField();
         return;
       }
 
@@ -3319,6 +3319,17 @@ Return 0 only when the label actually states 0 or the nutrient is not listed on 
       document.getElementById('preview-name').textContent = food.name;
       document.getElementById('preview-category').textContent = food.category ? `• ${food.category}` : '';
       document.getElementById('preview-stats').textContent = `${r0(food.cal)} kcal / 100g (P:${r1(food.p)} C:${r1(food.c)} F:${r1(food.f)})`;
+    }
+
+    function resetIngredientSearchField() {
+      cancelActiveSearch();
+      selectedFood = null;
+      document.getElementById('ingredient-search').value = '';
+      document.getElementById('food-qty').value = '100';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('selected-food-preview').classList.add('hidden');
+      document.getElementById('search-dropdown').classList.add('hidden');
+      document.getElementById('db-error').classList.add('hidden');
     }
 
     function clearSearch() {
@@ -3360,6 +3371,7 @@ Return 0 only when the label actually states 0 or the nutrient is not listed on 
         unit
       });
 
+      resetIngredientSearchField();
       markRecipeDirty();
       renderIngredientList();
       renderNutrition();
@@ -3413,16 +3425,19 @@ Return 0 only when the label actually states 0 or the nutrient is not listed on 
         saveCustomIngredientToLibrary({ name, qty, unit, baseNutrition });
       }
 
-      // Reset custom form fields
+      // Reset custom form fields & scanner preview for the next custom ingredient
       document.getElementById('custom-name').value = '';
       document.getElementById('custom-qty').value = '1';
+      document.getElementById('custom-unit').value = 'serving';
       ['custom-cal', 'custom-protein', 'custom-carbs', 'custom-fat', 'custom-satfat', 'custom-transfat', 'custom-cholesterol', 'custom-fiber', 'custom-sugar', 'custom-sodium'].forEach(id => {
         document.getElementById(id).value = '0';
       });
+      resetScanner();
 
       markRecipeDirty();
       renderIngredientList();
       renderNutrition();
+      document.getElementById('custom-name').focus();
       if (shouldSave) {
         showToast(`Added & saved "${name}" to Custom Ingredients`);
       }
@@ -5068,11 +5083,11 @@ Return:
         return false;
       }
 
-      activeRecipeId = newRecipe.id;
-      hasUnsavedChanges = false;
+      const isLibraryOpen = !document.getElementById('library-modal').classList.contains('hidden');
+      // Clear editor fields so you can immediately start entering a new recipe
+      startNewRecipe(!isLibraryOpen);
       updateLibraryBadge();
-      updateRecipeActionUI();
-      if (!document.getElementById('library-modal').classList.contains('hidden')) {
+      if (isLibraryOpen) {
         renderLibraryList();
       }
       showToast(`Saved "${name}" to Recipe Library`);
@@ -5092,7 +5107,7 @@ Return:
       }
     }
 
-    function startNewRecipe() {
+    function startNewRecipe(shouldFocus = true) {
       activeRecipeId = null;
       hasUnsavedChanges = false;
       recipeIngredients = [];
@@ -5106,11 +5121,14 @@ Return:
       document.getElementById('recipe-category').value = 'Other';
       document.getElementById('recipe-notes').value = '';
       document.getElementById('recipe-save-error').classList.add('hidden');
+      resetIngredientSearchField();
       toggleRecipeNotes(false);
       renderIngredientList();
       renderNutrition();
       updateRecipeActionUI();
-      document.getElementById('recipe-name').focus();
+      if (shouldFocus) {
+        document.getElementById('recipe-name').focus();
+      }
     }
 
     function startNewRecipeFromDrawer() {
