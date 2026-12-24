@@ -9,7 +9,7 @@ SlopStats is a lightweight, single-file web app for combining recipe ingredients
 ## ✨ Features
 
 ### 📅 Daily Log & Nutrient Gauges (Default Home View)
-- **Dashboard Home Screen:** Opens directly to your **Daily Log & Nutrient Gauges**, with quick access to **+ New Recipe**, **Food Lookup**, and **Recipe Builder** from the top navigation bar.
+- **Dashboard Home Screen:** Opens directly to your **Daily Log & Nutrient Gauges**, with quick access to **Food Lookup**, **Custom Ingredient**, and **+ New Recipe** right in the top pane.
 - **Protein, Fiber & Saturated Fat Gauges:** Live semicircular dial gauges track your daily intake against your active **FDA Standard** or **Custom** targets (configurable in **Settings**) with clear status badges:
   - **Protein & Fiber (minimum goals):** `Not enough` → `Getting close` → `Enough!`
   - **Saturated Fat (upper limit):** `Within limit` → `Near limit` → `Too much!`
@@ -34,7 +34,8 @@ SlopStats is a lightweight, single-file web app for combining recipe ingredients
 - **Expandable Dropdown:** Filter by source (`All`, `Local`, `USDA`, `Open Food Facts`) and expand results up to `75vh`.
 
 ### 🏷️ Custom Ingredients & AI Label Scanner
-- **Reusable Saved Custom Ingredients:** Add custom ingredients with full nutrient control and automatically save them to `localStorage` to one-click add, edit, or remove anytime.
+- **Standalone Custom Ingredient Logging:** Click **Custom Ingredient** in the top pane to enter or AI-scan/paste a nutrition label and log a standalone item directly to your Daily Log—without needing to add it to a recipe—with optional saving to **My Custom Ingredients** for one-click reuse.
+- **Reusable Saved Custom Ingredients:** Add custom ingredients with full nutrient control and automatically save them to `localStorage` to one-click log, add to recipes, edit, or remove anytime.
 - **Nutrition Facts Label Scanner:** Upload a photo, drag & drop, snap a picture, or **paste directly from your clipboard** (`⌘V` / `Ctrl+V` or the **Paste Image** button).
 - **Expandable Label Preview:** Click the thumbnail or **View full image** to inspect the label full-size while entering or verifying nutrition values.
 - **Gemini Vision Auto-Fill:** When a Gemini API key is configured in Settings, the scanner compresses oversized screenshots, reads every row of the FDA label, and automatically falls back across available Gemini Flash models with timeout and cancel support.

@@ -308,6 +308,14 @@
           </button>
           <button
             type="button"
+            onclick="openQuickCustomModal()"
+            class="px-3.5 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/70 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            Custom Ingredient
+          </button>
+          <button
+            type="button"
             onclick="openNewRecipeScreen()"
             class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 flex items-center gap-1.5 transition-all cursor-pointer"
           >
@@ -2078,6 +2086,310 @@
     </div>
   </div>
 
+  <!-- Quick Custom Ingredient Modal (Log directly to Daily Log without a recipe) -->
+  <div id="quick-custom-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Custom Ingredient</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Log a standalone item to your Daily Log without creating a recipe</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeQuickCustomModal()"
+          aria-label="Close modal"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg transition-colors cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- Nutrition Facts Label Scanner (Quick Custom) -->
+        <div
+          id="qc-scanner-dropzone"
+          tabindex="0"
+          class="relative rounded-xl border-2 border-dashed border-emerald-300/80 dark:border-emerald-700/70 bg-emerald-50/50 dark:bg-emerald-950/25 p-3.5 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+        >
+          <input
+            type="file"
+            id="qc-label-file-input"
+            accept="image/*"
+            class="hidden"
+            onchange="handleLabelFileSelect(event, 'quick')"
+          />
+
+          <!-- Idle / Upload Prompt -->
+          <div id="qc-scanner-idle" class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-center sm:text-left">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 mx-auto sm:mx-0">
+                <i data-lucide="scan-line" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold text-slate-900 dark:text-white">Scan a Nutrition Facts Label</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Upload, drag &amp; drop, or paste (<kbd class="px-1 py-0.5 text-[10px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">⌘V</kbd> / <kbd class="px-1 py-0.5 text-[10px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">Ctrl+V</kbd>).</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="pasteLabelFromClipboard('quick')"
+                title="Paste image from clipboard (Cmd+V / Ctrl+V)"
+                class="px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 active:scale-[0.98] text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/80 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                Paste
+              </button>
+              <button
+                type="button"
+                onclick="triggerLabelUpload('quick')"
+                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold rounded-lg shadow-sm shadow-emerald-600/20 flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                Scan
+              </button>
+            </div>
+          </div>
+
+          <!-- Preview & Scanning State -->
+          <div id="qc-scanner-preview-wrap" class="hidden space-y-3">
+            <div class="flex items-start gap-3">
+              <button
+                type="button"
+                onclick="toggleScannerImageZoom('quick')"
+                title="Click to expand or collapse image"
+                class="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 shrink-0 cursor-pointer group"
+              >
+                <img id="qc-scanner-preview-img" src="" alt="Nutrition Label Preview" class="w-full h-full object-cover opacity-95 group-hover:opacity-80 transition-opacity" />
+                <div id="qc-scanner-laser-overlay" class="hidden absolute inset-0 bg-emerald-950/35">
+                  <div class="scanner-laser"></div>
+                </div>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="qc-scanner-status-title" class="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                    <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+                    Analyzing label with AI...
+                  </span>
+                  <button
+                    type="button"
+                    onclick="resetScanner('quick')"
+                    class="text-xs font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                    title="Remove image"
+                  >
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <p id="qc-scanner-status-desc" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                  Reading serving size, calories, fats, cholesterol, carbs, fiber, sugar, sodium, and protein.
+                </p>
+                <div class="mt-2 flex items-center flex-wrap gap-x-3 gap-y-1">
+                  <button
+                    type="button"
+                    id="qc-scanner-cancel-btn"
+                    onclick="cancelLabelScan('quick')"
+                    class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 underline cursor-pointer"
+                  >
+                    Cancel scan
+                  </button>
+                  <button
+                    type="button"
+                    id="qc-scanner-retry-btn"
+                    onclick="retryLabelScan('quick')"
+                    class="hidden text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 underline cursor-pointer"
+                  >
+                    Retry AI Scan
+                  </button>
+                  <button
+                    type="button"
+                    id="qc-scanner-config-key-btn"
+                    onclick="openSettingsModal('gemini')"
+                    class="hidden text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 underline cursor-pointer"
+                  >
+                    Add Gemini API Key
+                  </button>
+                  <button
+                    type="button"
+                    onclick="triggerLabelUpload('quick')"
+                    class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 underline cursor-pointer"
+                  >
+                    Upload another
+                  </button>
+                  <button
+                    type="button"
+                    onclick="pasteLabelFromClipboard('quick')"
+                    class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 underline cursor-pointer"
+                  >
+                    Paste another
+                  </button>
+                  <button
+                    type="button"
+                    id="qc-scanner-zoom-btn"
+                    onclick="toggleScannerImageZoom('quick')"
+                    class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
+                  >
+                    View full image
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="qc-scanner-expanded-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950/90 p-2">
+              <img id="qc-scanner-expanded-img" src="" alt="Full Nutrition Label Preview" class="w-full max-h-72 object-contain rounded-lg mx-auto" />
+            </div>
+          </div>
+
+          <!-- Scanner Error -->
+          <p id="qc-scanner-error" class="hidden mt-2 text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 rounded-lg px-3 py-2">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span id="qc-scanner-error-text"></span>
+          </p>
+
+          <!-- Success Verification Note -->
+          <p id="qc-scanner-verify-note" class="hidden mt-2 text-[11px] font-medium text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 bg-emerald-100/70 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800/70 rounded-lg px-3 py-1.5">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+            Fields auto-filled! Double-check the values below before logging.
+          </p>
+        </div>
+
+        <!-- Name / Qty / Unit -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <label for="qc-name" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Ingredient Name *</label>
+            <input type="text" id="qc-name" placeholder="e.g., Protein Shake, Granola Bar" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="qc-qty" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Qty</label>
+            <input type="number" id="qc-qty" value="1" min="0.01" step="any" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="qc-unit" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Unit</label>
+            <input type="text" id="qc-unit" value="serving" placeholder="bar, scoop, cup..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Meal & Target Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="qc-meal" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Meal</label>
+            <select id="qc-meal" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500 cursor-pointer">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snack">Snack</option>
+            </select>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/70 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">Logging to</span>
+            <span id="qc-date-label" class="text-xs font-bold text-blue-900 dark:text-blue-100">Today</span>
+          </div>
+        </div>
+
+        <!-- Nutrition Inputs -->
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Nutrition for the quantity entered above</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label for="qc-cal" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Calories (kcal)</label>
+              <input type="number" id="qc-cal" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="qc-protein" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Protein (g)</label>
+              <input type="number" id="qc-protein" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="qc-carbs" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Carbs (g)</label>
+              <input type="number" id="qc-carbs" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="qc-fat" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Fat (g)</label>
+              <input type="number" id="qc-fat" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="qc-satfat" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Sat. Fat (g)</label>
+              <input type="number" id="qc-satfat" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="qc-transfat" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Trans Fat (g)</label>
+              <input type="number" id="qc-transfat" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="qc-cholesterol" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Cholesterol (mg)</label>
+              <input type="number" id="qc-cholesterol" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="qc-fiber" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Fiber (g)</label>
+              <input type="number" id="qc-fiber" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="qc-sugar" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Sugar (g)</label>
+              <input type="number" id="qc-sugar" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="col-span-2 sm:col-span-2">
+              <label for="qc-sodium" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Sodium (mg)</label>
+              <input type="number" id="qc-sodium" value="0" min="0" step="any" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            id="qc-save-library"
+            checked
+            class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-purple-600 focus:ring-purple-500/40 accent-purple-600 cursor-pointer"
+          />
+          Save to My Custom Ingredients for reuse
+        </label>
+
+        <p id="qc-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></p>
+
+        <!-- Quick Pick from Saved Custom Ingredients -->
+        <div id="qc-saved-section" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saved Custom Ingredients</h3>
+            <span id="qc-saved-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/70 dark:border-purple-800/70">0</span>
+          </div>
+          <div id="qc-saved-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <button
+          type="button"
+          onclick="closeQuickCustomModal()"
+          class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+        >
+          Cancel
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="saveQuickCustomIngredient(false)"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+          >
+            Save Only
+          </button>
+          <button
+            type="button"
+            id="qc-log-btn"
+            onclick="saveQuickCustomIngredient(true)"
+            class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white shadow-sm shadow-blue-600/20 flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+            <span id="qc-log-btn-label">Log to Today</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2 transition-all"></div>
 
@@ -2399,12 +2711,17 @@
       msg.classList.remove('hidden');
       lucide.createIcons();
 
-      // If an image is already loaded in the scanner and a Gemini key was just saved, show Retry AI Scan
-      if (geminiVal && lastLabelImageFile) {
-        const retryBtn = document.getElementById('scanner-retry-btn');
-        const configBtn = document.getElementById('scanner-config-key-btn');
-        if (retryBtn) retryBtn.classList.remove('hidden');
-        if (configBtn) configBtn.classList.add('hidden');
+      // If an image is already loaded in either scanner and a Gemini key was just saved, show Retry AI Scan
+      if (geminiVal) {
+        ['recipe', 'quick'].forEach(target => {
+          const cfg = SCANNER_TARGETS[target];
+          if (scannerState[target]?.lastFile && cfg) {
+            const retryBtn = document.getElementById(cfg.retryBtnId);
+            const configBtn = document.getElementById(cfg.configBtnId);
+            if (retryBtn) retryBtn.classList.remove('hidden');
+            if (configBtn) configBtn.classList.add('hidden');
+          }
+        });
       }
 
       setTimeout(() => closeSettingsModal(), 800);
@@ -2560,12 +2877,22 @@
         if (e.target.id === 'convert-unit-modal') closeConvertModal();
       });
 
-      // Close modals/drawers on Escape
+      // Close quick custom modal on backdrop click
+      document.getElementById('quick-custom-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'quick-custom-modal') closeQuickCustomModal();
+      });
+
+      // Close modals/drawers on Escape (close Settings first if stacked over another modal)
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          closeSettingsModal();
+          const settingsEl = document.getElementById('settings-modal');
+          if (settingsEl && !settingsEl.classList.contains('hidden')) {
+            closeSettingsModal();
+            return;
+          }
           closeLibraryDrawer();
           closeConvertModal();
+          closeQuickCustomModal();
         }
       });
     });
@@ -2573,8 +2900,64 @@
     // =========================================================================
     // Nutrition Facts Label Scanner (Gemini Vision API)
     // =========================================================================
-    function setupScannerDropzone() {
-      const dz = document.getElementById('scanner-dropzone');
+    const SCANNER_TARGETS = {
+      recipe: {
+        dropzoneId: 'scanner-dropzone',
+        fileInputId: 'label-file-input',
+        idleId: 'scanner-idle',
+        previewWrapId: 'scanner-preview-wrap',
+        previewImgId: 'scanner-preview-img',
+        expandedWrapId: 'scanner-expanded-wrap',
+        expandedImgId: 'scanner-expanded-img',
+        zoomBtnId: 'scanner-zoom-btn',
+        laserId: 'scanner-laser-overlay',
+        statusTitleId: 'scanner-status-title',
+        statusDescId: 'scanner-status-desc',
+        errorId: 'scanner-error',
+        errorTextId: 'scanner-error-text',
+        verifyNoteId: 'scanner-verify-note',
+        cancelBtnId: 'scanner-cancel-btn',
+        retryBtnId: 'scanner-retry-btn',
+        configBtnId: 'scanner-config-key-btn',
+        fieldPrefix: 'custom',
+        actionHint: 'click Add Custom Ingredient'
+      },
+      quick: {
+        dropzoneId: 'qc-scanner-dropzone',
+        fileInputId: 'qc-label-file-input',
+        idleId: 'qc-scanner-idle',
+        previewWrapId: 'qc-scanner-preview-wrap',
+        previewImgId: 'qc-scanner-preview-img',
+        expandedWrapId: 'qc-scanner-expanded-wrap',
+        expandedImgId: 'qc-scanner-expanded-img',
+        zoomBtnId: 'qc-scanner-zoom-btn',
+        laserId: 'qc-scanner-laser-overlay',
+        statusTitleId: 'qc-scanner-status-title',
+        statusDescId: 'qc-scanner-status-desc',
+        errorId: 'qc-scanner-error',
+        errorTextId: 'qc-scanner-error-text',
+        verifyNoteId: 'qc-scanner-verify-note',
+        cancelBtnId: 'qc-scanner-cancel-btn',
+        retryBtnId: 'qc-scanner-retry-btn',
+        configBtnId: 'qc-scanner-config-key-btn',
+        fieldPrefix: 'qc',
+        actionHint: 'click Log to Daily Log'
+      }
+    };
+
+    const scannerState = {
+      recipe: { lastFile: null, controller: null },
+      quick: { lastFile: null, controller: null }
+    };
+    let cachedGeminiFlashModels = null;
+
+    function getScannerConfig(target = 'recipe') {
+      return SCANNER_TARGETS[target] || SCANNER_TARGETS.recipe;
+    }
+
+    function bindScannerDropzoneForTarget(target) {
+      const cfg = getScannerConfig(target);
+      const dz = document.getElementById(cfg.dropzoneId);
       if (!dz) return;
 
       ['dragenter', 'dragover'].forEach(evtName => {
@@ -2596,11 +2979,16 @@
       dz.addEventListener('drop', (e) => {
         const files = e.dataTransfer?.files;
         if (files && files[0]) {
-          processLabelImageFile(files[0]);
+          processLabelImageFile(files[0], target);
         }
       });
+    }
 
-      // Support pasting an image (Cmd+V / Ctrl+V) whenever Custom Ingredient tab is active
+    function setupScannerDropzone() {
+      bindScannerDropzoneForTarget('recipe');
+      bindScannerDropzoneForTarget('quick');
+
+      // Support pasting an image (Cmd+V / Ctrl+V) in Quick Custom modal or Recipe Custom Ingredient tab
       document.addEventListener('paste', handleLabelPaste);
     }
 
@@ -2633,39 +3021,51 @@
     }
 
     function handleLabelPaste(event) {
-      const viewRecipe = document.getElementById('view-recipe');
-      const panelCustom = document.getElementById('panel-custom');
       const settingsModal = document.getElementById('settings-modal');
       const libraryModal = document.getElementById('library-modal');
       const convertModal = document.getElementById('convert-unit-modal');
+      const quickCustomModal = document.getElementById('quick-custom-modal');
 
-      if (!viewRecipe || viewRecipe.classList.contains('hidden')) return;
-      if (!panelCustom || panelCustom.classList.contains('hidden')) return;
       if (settingsModal && !settingsModal.classList.contains('hidden')) return;
       if (libraryModal && !libraryModal.classList.contains('hidden')) return;
       if (convertModal && !convertModal.classList.contains('hidden')) return;
+
+      let target = null;
+      if (quickCustomModal && !quickCustomModal.classList.contains('hidden')) {
+        target = 'quick';
+      } else {
+        const viewRecipe = document.getElementById('view-recipe');
+        const panelCustom = document.getElementById('panel-custom');
+        if (viewRecipe && !viewRecipe.classList.contains('hidden') && panelCustom && !panelCustom.classList.contains('hidden')) {
+          target = 'recipe';
+        }
+      }
+
+      if (!target) return;
 
       const imageFile = extractImageFileFromClipboardData(event.clipboardData);
       if (!imageFile) return; // Allow normal text pasting into inputs
 
       event.preventDefault();
-      const dz = document.getElementById('scanner-dropzone');
+      const cfg = getScannerConfig(target);
+      const dz = document.getElementById(cfg.dropzoneId);
       if (dz) {
         dz.classList.add('border-emerald-500', 'bg-emerald-100/50', 'dark:bg-emerald-900/40');
         setTimeout(() => {
           dz.classList.remove('border-emerald-500', 'bg-emerald-100/50', 'dark:bg-emerald-900/40');
         }, 400);
       }
-      processLabelImageFile(imageFile);
+      processLabelImageFile(imageFile, target);
     }
 
-    async function pasteLabelFromClipboard() {
-      document.getElementById('scanner-error').classList.add('hidden');
+    async function pasteLabelFromClipboard(target = 'recipe') {
+      const cfg = getScannerConfig(target);
+      document.getElementById(cfg.errorId).classList.add('hidden');
 
       if (!navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
-        const dz = document.getElementById('scanner-dropzone');
+        const dz = document.getElementById(cfg.dropzoneId);
         if (dz) dz.focus();
-        showScannerError('Direct clipboard access is restricted in this browser — press Cmd+V (Mac) or Ctrl+V (Windows) to paste your image.');
+        showScannerError('Direct clipboard access is restricted in this browser — press Cmd+V (Mac) or Ctrl+V (Windows) to paste your image.', target);
         return;
       }
 
@@ -2677,83 +3077,86 @@
             const blob = await clipItem.getType(imageType);
             const ext = imageType.split('/')[1] || 'png';
             const file = new File([blob], `pasted-label.${ext}`, { type: imageType });
-            processLabelImageFile(file);
+            processLabelImageFile(file, target);
             return;
           }
         }
-        showScannerError('No image found on your clipboard. Copy a nutrition label image or screenshot first, then paste.');
+        showScannerError('No image found on your clipboard. Copy a nutrition label image or screenshot first, then paste.', target);
       } catch (err) {
-        const dz = document.getElementById('scanner-dropzone');
+        const dz = document.getElementById(cfg.dropzoneId);
         if (dz) dz.focus();
-        showScannerError('Could not read clipboard via button — press Cmd+V (Mac) or Ctrl+V (Windows) to paste your image directly.');
+        showScannerError('Could not read clipboard via button — press Cmd+V (Mac) or Ctrl+V (Windows) to paste your image directly.', target);
       }
     }
 
-    function toggleScannerImageZoom() {
-      const wrap = document.getElementById('scanner-expanded-wrap');
-      const btn = document.getElementById('scanner-zoom-btn');
+    function toggleScannerImageZoom(target = 'recipe') {
+      const cfg = getScannerConfig(target);
+      const wrap = document.getElementById(cfg.expandedWrapId);
+      const btn = document.getElementById(cfg.zoomBtnId);
       if (!wrap) return;
       const isNowHidden = wrap.classList.toggle('hidden');
       if (btn) btn.textContent = isNowHidden ? 'View full image' : 'Hide full image';
     }
 
-    function triggerLabelUpload() {
-      const input = document.getElementById('label-file-input');
+    function triggerLabelUpload(target = 'recipe') {
+      const cfg = getScannerConfig(target);
+      const input = document.getElementById(cfg.fileInputId);
       input.value = '';
       input.click();
     }
 
-    function handleLabelFileSelect(event) {
+    function handleLabelFileSelect(event, target = 'recipe') {
       const file = event.target.files?.[0];
       if (!file) return;
-      processLabelImageFile(file);
+      processLabelImageFile(file, target);
     }
 
-    let lastLabelImageFile = null;
-    let activeScanController = null;
-    let cachedGeminiFlashModels = null;
-
-    function resetScanner() {
-      if (activeScanController) {
-        activeScanController.abort();
-        activeScanController = null;
+    function resetScanner(target = 'recipe') {
+      const cfg = getScannerConfig(target);
+      const st = scannerState[target] || scannerState.recipe;
+      if (st.controller) {
+        st.controller.abort();
+        st.controller = null;
       }
-      lastLabelImageFile = null;
-      document.getElementById('scanner-idle').classList.remove('hidden');
-      document.getElementById('scanner-preview-wrap').classList.add('hidden');
-      document.getElementById('scanner-expanded-wrap').classList.add('hidden');
-      document.getElementById('scanner-laser-overlay').classList.add('hidden');
-      document.getElementById('scanner-error').classList.add('hidden');
-      document.getElementById('scanner-verify-note').classList.add('hidden');
-      document.getElementById('scanner-cancel-btn').classList.add('hidden');
-      document.getElementById('scanner-retry-btn').classList.add('hidden');
-      document.getElementById('scanner-config-key-btn').classList.add('hidden');
-      document.getElementById('scanner-preview-img').src = '';
-      document.getElementById('scanner-expanded-img').src = '';
-      const zoomBtn = document.getElementById('scanner-zoom-btn');
+      st.lastFile = null;
+      document.getElementById(cfg.idleId).classList.remove('hidden');
+      document.getElementById(cfg.previewWrapId).classList.add('hidden');
+      document.getElementById(cfg.expandedWrapId).classList.add('hidden');
+      document.getElementById(cfg.laserId).classList.add('hidden');
+      document.getElementById(cfg.errorId).classList.add('hidden');
+      document.getElementById(cfg.verifyNoteId).classList.add('hidden');
+      document.getElementById(cfg.cancelBtnId).classList.add('hidden');
+      document.getElementById(cfg.retryBtnId).classList.add('hidden');
+      document.getElementById(cfg.configBtnId).classList.add('hidden');
+      document.getElementById(cfg.previewImgId).src = '';
+      document.getElementById(cfg.expandedImgId).src = '';
+      const zoomBtn = document.getElementById(cfg.zoomBtnId);
       if (zoomBtn) zoomBtn.textContent = 'View full image';
-      document.getElementById('label-file-input').value = '';
+      document.getElementById(cfg.fileInputId).value = '';
     }
 
-    function cancelLabelScan() {
-      if (activeScanController) {
-        activeScanController.abort();
-        activeScanController = null;
+    function cancelLabelScan(target = 'recipe') {
+      const cfg = getScannerConfig(target);
+      const st = scannerState[target] || scannerState.recipe;
+      if (st.controller) {
+        st.controller.abort();
+        st.controller = null;
       }
-      document.getElementById('scanner-laser-overlay').classList.add('hidden');
-      document.getElementById('scanner-cancel-btn').classList.add('hidden');
-      document.getElementById('scanner-retry-btn').classList.remove('hidden');
-      const statusTitle = document.getElementById('scanner-status-title');
-      const statusDesc = document.getElementById('scanner-status-desc');
+      document.getElementById(cfg.laserId).classList.add('hidden');
+      document.getElementById(cfg.cancelBtnId).classList.add('hidden');
+      document.getElementById(cfg.retryBtnId).classList.remove('hidden');
+      const statusTitle = document.getElementById(cfg.statusTitleId);
+      const statusDesc = document.getElementById(cfg.statusDescId);
       statusTitle.className = 'text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5';
       statusTitle.innerHTML = '<i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Scan cancelled';
       statusDesc.textContent = 'You can click View full image to enter values manually, or click Retry AI Scan.';
       lucide.createIcons();
     }
 
-    function retryLabelScan() {
-      if (lastLabelImageFile) {
-        return processLabelImageFile(lastLabelImageFile);
+    function retryLabelScan(target = 'recipe') {
+      const st = scannerState[target] || scannerState.recipe;
+      if (st.lastFile) {
+        return processLabelImageFile(st.lastFile, target);
       }
     }
 
@@ -2875,29 +3278,32 @@
       }
     }
 
-    async function processLabelImageFile(file) {
+    async function processLabelImageFile(file, target = 'recipe') {
+      const cfg = getScannerConfig(target);
+      const st = scannerState[target] || scannerState.recipe;
+
       if (!file.type || !file.type.startsWith('image/')) {
-        showScannerError('Please select a valid image file (JPG, PNG, WEBP, etc.).');
+        showScannerError('Please select a valid image file (JPG, PNG, WEBP, etc.).', target);
         return;
       }
 
-      if (activeScanController) {
-        activeScanController.abort();
+      if (st.controller) {
+        st.controller.abort();
       }
       const scanController = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      activeScanController = scanController;
+      st.controller = scanController;
 
-      lastLabelImageFile = file;
-      document.getElementById('scanner-error').classList.add('hidden');
-      document.getElementById('scanner-verify-note').classList.add('hidden');
-      document.getElementById('scanner-retry-btn').classList.add('hidden');
-      document.getElementById('scanner-config-key-btn').classList.add('hidden');
-      document.getElementById('scanner-cancel-btn').classList.add('hidden');
-      document.getElementById('scanner-idle').classList.add('hidden');
-      document.getElementById('scanner-preview-wrap').classList.remove('hidden');
+      st.lastFile = file;
+      document.getElementById(cfg.errorId).classList.add('hidden');
+      document.getElementById(cfg.verifyNoteId).classList.add('hidden');
+      document.getElementById(cfg.retryBtnId).classList.add('hidden');
+      document.getElementById(cfg.configBtnId).classList.add('hidden');
+      document.getElementById(cfg.cancelBtnId).classList.add('hidden');
+      document.getElementById(cfg.idleId).classList.add('hidden');
+      document.getElementById(cfg.previewWrapId).classList.remove('hidden');
 
-      const statusTitle = document.getElementById('scanner-status-title');
-      const statusDesc = document.getElementById('scanner-status-desc');
+      const statusTitle = document.getElementById(cfg.statusTitleId);
+      const statusDesc = document.getElementById(cfg.statusDescId);
 
       try {
         const dataUrl = await new Promise((resolve, reject) => {
@@ -2907,25 +3313,25 @@
           reader.readAsDataURL(file);
         });
 
-        document.getElementById('scanner-preview-img').src = dataUrl;
-        document.getElementById('scanner-expanded-img').src = dataUrl;
+        document.getElementById(cfg.previewImgId).src = dataUrl;
+        document.getElementById(cfg.expandedImgId).src = dataUrl;
 
         const apiKey = getGeminiApiKey();
         if (!apiKey) {
-          document.getElementById('scanner-laser-overlay').classList.add('hidden');
-          document.getElementById('scanner-expanded-wrap').classList.remove('hidden');
-          const zoomBtn = document.getElementById('scanner-zoom-btn');
+          document.getElementById(cfg.laserId).classList.add('hidden');
+          document.getElementById(cfg.expandedWrapId).classList.remove('hidden');
+          const zoomBtn = document.getElementById(cfg.zoomBtnId);
           if (zoomBtn) zoomBtn.textContent = 'Hide full image';
           statusTitle.className = 'text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5';
           statusTitle.innerHTML = '<i data-lucide="key-round" class="w-3.5 h-3.5"></i> Image attached — add a Gemini API key for AI auto-fill';
           statusDesc.textContent = 'You can read the label below to enter values manually, or add your free Gemini API key in Settings to scan automatically.';
-          document.getElementById('scanner-config-key-btn').classList.remove('hidden');
+          document.getElementById(cfg.configBtnId).classList.remove('hidden');
           lucide.createIcons();
           return;
         }
 
-        document.getElementById('scanner-laser-overlay').classList.remove('hidden');
-        document.getElementById('scanner-cancel-btn').classList.remove('hidden');
+        document.getElementById(cfg.laserId).classList.remove('hidden');
+        document.getElementById(cfg.cancelBtnId).classList.remove('hidden');
         statusTitle.className = 'text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5';
         statusTitle.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Analyzing label with AI...';
         statusDesc.textContent = 'Preparing image and reading nutrition facts...';
@@ -3138,52 +3544,54 @@ Return 0 only when the label actually states 0 or the nutrient is not listed on 
         }
 
         const data = parsedData;
+        const pfx = cfg.fieldPrefix;
 
         // Auto-populate custom ingredient form fields
         if (data.productName && data.productName.trim()) {
-          document.getElementById('custom-name').value = data.productName.trim();
+          document.getElementById(`${pfx}-name`).value = data.productName.trim();
         }
-        document.getElementById('custom-qty').value = (typeof data.servingQty === 'number' && data.servingQty > 0) ? data.servingQty : 1;
-        document.getElementById('custom-unit').value = (data.servingUnit && data.servingUnit.trim()) ? data.servingUnit.trim().replace(/\.$/, '') : 'serving';
-        document.getElementById('custom-cal').value = Number(data.calories) || 0;
-        document.getElementById('custom-protein').value = Number(data.protein) || 0;
-        document.getElementById('custom-carbs').value = Number(data.totalCarbs) || 0;
-        document.getElementById('custom-fat').value = Number(data.totalFat) || 0;
-        document.getElementById('custom-satfat').value = Number(data.saturatedFat) || 0;
-        document.getElementById('custom-transfat').value = Number(data.transFat) || 0;
-        document.getElementById('custom-cholesterol').value = Number(data.cholesterol) || 0;
-        document.getElementById('custom-fiber').value = Number(data.dietaryFiber) || 0;
-        document.getElementById('custom-sugar').value = Number(data.totalSugars) || 0;
-        document.getElementById('custom-sodium').value = Number(data.sodium) || 0;
+        document.getElementById(`${pfx}-qty`).value = (typeof data.servingQty === 'number' && data.servingQty > 0) ? data.servingQty : 1;
+        document.getElementById(`${pfx}-unit`).value = (data.servingUnit && data.servingUnit.trim()) ? data.servingUnit.trim().replace(/\.$/, '') : 'serving';
+        document.getElementById(`${pfx}-cal`).value = Number(data.calories) || 0;
+        document.getElementById(`${pfx}-protein`).value = Number(data.protein) || 0;
+        document.getElementById(`${pfx}-carbs`).value = Number(data.totalCarbs) || 0;
+        document.getElementById(`${pfx}-fat`).value = Number(data.totalFat) || 0;
+        document.getElementById(`${pfx}-satfat`).value = Number(data.saturatedFat) || 0;
+        document.getElementById(`${pfx}-transfat`).value = Number(data.transFat) || 0;
+        document.getElementById(`${pfx}-cholesterol`).value = Number(data.cholesterol) || 0;
+        document.getElementById(`${pfx}-fiber`).value = Number(data.dietaryFiber) || 0;
+        document.getElementById(`${pfx}-sugar`).value = Number(data.totalSugars) || 0;
+        document.getElementById(`${pfx}-sodium`).value = Number(data.sodium) || 0;
 
-        activeScanController = null;
-        document.getElementById('scanner-laser-overlay').classList.add('hidden');
-        document.getElementById('scanner-cancel-btn').classList.add('hidden');
+        st.controller = null;
+        document.getElementById(cfg.laserId).classList.add('hidden');
+        document.getElementById(cfg.cancelBtnId).classList.add('hidden');
         statusTitle.className = 'text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5';
         statusTitle.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Label scanned successfully!';
-        statusDesc.textContent = `Scanned with ${usedModel}. Review the auto-filled values below, enter an ingredient name if blank, then click Add Custom Ingredient.`;
-        document.getElementById('scanner-verify-note').classList.remove('hidden');
+        statusDesc.textContent = `Scanned with ${usedModel}. Review the auto-filled values below, enter an ingredient name if blank, then ${cfg.actionHint}.`;
+        document.getElementById(cfg.verifyNoteId).classList.remove('hidden');
         lucide.createIcons();
       } catch (err) {
         if (err && err.name === 'AbortError') {
           return;
         }
-        activeScanController = null;
-        document.getElementById('scanner-laser-overlay').classList.add('hidden');
-        document.getElementById('scanner-cancel-btn').classList.add('hidden');
+        st.controller = null;
+        document.getElementById(cfg.laserId).classList.add('hidden');
+        document.getElementById(cfg.cancelBtnId).classList.add('hidden');
         statusTitle.className = 'text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5';
         statusTitle.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Scan failed';
         statusDesc.textContent = 'Check your Gemini API key in Settings or click View full image to enter values manually.';
-        document.getElementById('scanner-retry-btn').classList.remove('hidden');
-        document.getElementById('scanner-config-key-btn').classList.remove('hidden');
-        showScannerError(err.message || 'Unable to process label image.');
+        document.getElementById(cfg.retryBtnId).classList.remove('hidden');
+        document.getElementById(cfg.configBtnId).classList.remove('hidden');
+        showScannerError(err.message || 'Unable to process label image.', target);
         lucide.createIcons();
       }
     }
 
-    function showScannerError(message) {
-      const errEl = document.getElementById('scanner-error');
-      document.getElementById('scanner-error-text').textContent = message;
+    function showScannerError(message, target = 'recipe') {
+      const cfg = getScannerConfig(target);
+      const errEl = document.getElementById(cfg.errorId);
+      document.getElementById(cfg.errorTextId).textContent = message;
       errEl.classList.remove('hidden');
     }
 
@@ -3868,6 +4276,204 @@ Return 0 only when the label actually states 0 or the nutrient is not listed on 
       savedCustomIngredients.unshift(record);
       saveCustomIngredientsToStorage();
       renderSavedCustomIngredients();
+      populateLogItemSelect();
+      if (!document.getElementById('quick-custom-modal')?.classList.contains('hidden')) {
+        renderQuickCustomSavedList();
+      }
+      return record;
+    }
+
+    // =========================================================================
+    // Standalone Quick Custom Ingredient Modal (Log directly to Daily Log)
+    // =========================================================================
+    function openQuickCustomModal() {
+      const dateKey = selectedLogDate || getLocalDateKey();
+      const dateLabel = formatDisplayDateLabel(dateKey);
+
+      document.getElementById('qc-date-label').textContent = dateLabel;
+      document.getElementById('qc-log-btn-label').textContent = `Log to ${dateLabel}`;
+      document.getElementById('qc-meal').value = getDefaultMealForTime();
+      document.getElementById('qc-error').classList.add('hidden');
+
+      renderQuickCustomSavedList();
+      document.getElementById('quick-custom-modal').classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('qc-name')?.focus(), 50);
+    }
+
+    function closeQuickCustomModal() {
+      const modal = document.getElementById('quick-custom-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (scannerState.quick.controller) {
+        scannerState.quick.controller.abort();
+        scannerState.quick.controller = null;
+      }
+      modal.classList.add('hidden');
+    }
+
+    function resetQuickCustomForm() {
+      document.getElementById('qc-name').value = '';
+      document.getElementById('qc-qty').value = '1';
+      document.getElementById('qc-unit').value = 'serving';
+      ['qc-cal', 'qc-protein', 'qc-carbs', 'qc-fat', 'qc-satfat', 'qc-transfat', 'qc-cholesterol', 'qc-fiber', 'qc-sugar', 'qc-sodium'].forEach(id => {
+        document.getElementById(id).value = '0';
+      });
+      document.getElementById('qc-error').classList.add('hidden');
+      resetScanner('quick');
+    }
+
+    function saveQuickCustomIngredient(shouldLog = true) {
+      const name = document.getElementById('qc-name').value.trim();
+      const qty = parseFloat(document.getElementById('qc-qty').value);
+      const unit = document.getElementById('qc-unit').value.trim() || 'serving';
+      const meal = document.getElementById('qc-meal').value || getDefaultMealForTime();
+      const errEl = document.getElementById('qc-error');
+
+      if (!name) {
+        errEl.textContent = 'Please enter an ingredient name.';
+        errEl.classList.remove('hidden');
+        document.getElementById('qc-name').focus();
+        return;
+      }
+      if (isNaN(qty) || qty <= 0) {
+        errEl.textContent = 'Please enter a valid quantity greater than 0.';
+        errEl.classList.remove('hidden');
+        document.getElementById('qc-qty').focus();
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const baseNutrition = {
+        cal: Math.max(0, parseFloat(document.getElementById('qc-cal').value) || 0),
+        p: Math.max(0, parseFloat(document.getElementById('qc-protein').value) || 0),
+        c: Math.max(0, parseFloat(document.getElementById('qc-carbs').value) || 0),
+        f: Math.max(0, parseFloat(document.getElementById('qc-fat').value) || 0),
+        satFat: Math.max(0, parseFloat(document.getElementById('qc-satfat').value) || 0),
+        transFat: Math.max(0, parseFloat(document.getElementById('qc-transfat').value) || 0),
+        cholesterol: Math.max(0, parseFloat(document.getElementById('qc-cholesterol').value) || 0),
+        fib: Math.max(0, parseFloat(document.getElementById('qc-fiber').value) || 0),
+        sug: Math.max(0, parseFloat(document.getElementById('qc-sugar').value) || 0),
+        sod: Math.max(0, parseFloat(document.getElementById('qc-sodium').value) || 0)
+      };
+
+      const shouldSave = !shouldLog || Boolean(document.getElementById('qc-save-library')?.checked);
+      if (shouldSave) {
+        saveCustomIngredientToLibrary({ name, qty, unit, baseNutrition });
+      }
+
+      if (shouldLog) {
+        const dateKey = selectedLogDate || getLocalDateKey();
+        const dateLabel = formatDisplayDateLabel(dateKey);
+        const portionLabel = `${roundSmartQty(qty)} ${unit}`;
+        const entry = scaleTotalsToEntry(name, meal, portionLabel, baseNutrition, 1);
+        pushDailyLogEntry(dateKey, entry);
+        renderDailyLog();
+        resetQuickCustomForm();
+        closeQuickCustomModal();
+        showToast(shouldSave
+          ? `Logged & saved "${name}" (${portionLabel}) to ${dateLabel}`
+          : `Logged "${name}" (${portionLabel}) to ${dateLabel}`);
+      } else {
+        resetQuickCustomForm();
+        renderQuickCustomSavedList();
+        document.getElementById('qc-name').focus();
+        showToast(`Saved "${name}" to Custom Ingredients`);
+      }
+    }
+
+    function loadSavedCustomIntoQuickModal(customId) {
+      const saved = savedCustomIngredients.find(item => item.id === customId);
+      if (!saved) return;
+      const n = saved.baseNutrition || {};
+      document.getElementById('qc-name').value = saved.name || '';
+      document.getElementById('qc-qty').value = saved.qty || 1;
+      document.getElementById('qc-unit').value = saved.unit || 'serving';
+      document.getElementById('qc-cal').value = n.cal || 0;
+      document.getElementById('qc-protein').value = n.p || 0;
+      document.getElementById('qc-carbs').value = n.c || 0;
+      document.getElementById('qc-fat').value = n.f || 0;
+      document.getElementById('qc-satfat').value = n.satFat || 0;
+      document.getElementById('qc-transfat').value = n.transFat || 0;
+      document.getElementById('qc-cholesterol').value = n.cholesterol || 0;
+      document.getElementById('qc-fiber').value = n.fib || 0;
+      document.getElementById('qc-sugar').value = n.sug || 0;
+      document.getElementById('qc-sodium').value = n.sod || 0;
+      document.getElementById('qc-error').classList.add('hidden');
+      document.getElementById('qc-name').focus();
+      showToast(`Loaded "${saved.name}" into form`, 'info');
+    }
+
+    function logSavedCustomToDailyLog(customId, closeModalAfter = false) {
+      const saved = savedCustomIngredients.find(item => item.id === customId);
+      if (!saved) return;
+      const dateKey = selectedLogDate || getLocalDateKey();
+      const dateLabel = formatDisplayDateLabel(dateKey);
+      const meal = closeModalAfter
+        ? (document.getElementById('qc-meal')?.value || getDefaultMealForTime())
+        : getDefaultMealForTime();
+      const n = saved.baseNutrition || {};
+      const totals = {
+        cal: n.cal || 0, p: n.p || 0, c: n.c || 0, f: n.f || 0,
+        satFat: n.satFat || 0, transFat: n.transFat || 0, cholesterol: n.cholesterol || 0,
+        fib: n.fib || 0, sug: n.sug || 0, sod: n.sod || 0
+      };
+      const portionLabel = `${roundSmartQty(saved.qty)} ${saved.unit}`;
+      const entry = scaleTotalsToEntry(saved.name, meal, portionLabel, totals, 1);
+      pushDailyLogEntry(dateKey, entry);
+      renderDailyLog();
+      if (closeModalAfter) {
+        closeQuickCustomModal();
+      }
+      showToast(`Logged "${saved.name}" (${portionLabel}) to ${dateLabel}`);
+    }
+
+    function renderQuickCustomSavedList() {
+      const section = document.getElementById('qc-saved-section');
+      const countEl = document.getElementById('qc-saved-count');
+      const listEl = document.getElementById('qc-saved-list');
+      if (!section || !listEl) return;
+
+      if (savedCustomIngredients.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      if (countEl) countEl.textContent = savedCustomIngredients.length;
+
+      listEl.innerHTML = savedCustomIngredients.map(item => {
+        const n = item.baseNutrition || {};
+        return `
+          <div class="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-2 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.name)}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.qty} ${escapeHtml(item.unit)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <strong>${r0(n.cal || 0)} kcal</strong> &middot; P: ${r1(n.p || 0)}g &middot; Fib: ${r1(n.fib || 0)}g &middot; Sat: ${r1(n.satFat || 0)}g
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="logSavedCustomToDailyLog('${item.id}', true)"
+                class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer"
+              >
+                + Log
+              </button>
+              <button
+                type="button"
+                onclick="loadSavedCustomIntoQuickModal('${item.id}')"
+                title="Load into form to edit or adjust"
+                class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-700 hover:bg-purple-50 dark:hover:bg-purple-950/50 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+              >
+                Load
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function addSavedCustomToRecipe(customId) {
@@ -3925,6 +4531,10 @@ Return 0 only when the label actually states 0 or the nutrient is not listed on 
       pendingDeleteCustomId = null;
       saveCustomIngredientsToStorage();
       renderSavedCustomIngredients();
+      populateLogItemSelect();
+      if (!document.getElementById('quick-custom-modal')?.classList.contains('hidden')) {
+        renderQuickCustomSavedList();
+      }
       if (target) showToast(`Removed "${target.name}" from saved custom ingredients`, 'info');
     }
 
@@ -3978,6 +4588,14 @@ Return 0 only when the label actually states 0 or the nutrient is not listed on 
               </div>
             ` : `
               <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onclick="logSavedCustomToDailyLog('${item.id}', false)"
+                  title="Log directly to Daily Log"
+                  class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer"
+                >
+                  + Log
+                </button>
                 <button
                   type="button"
                   onclick="addSavedCustomToRecipe('${item.id}')"
