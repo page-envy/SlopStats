@@ -18,11 +18,11 @@ SlopStats is a lightweight, single-file web app for combining recipe ingredients
 
 ### 🔎 Standalone Food Lookup
 - Switch to **Food Lookup** in the top navigation bar to search any food across the built-in Local database, Saved Custom Ingredients, USDA FoodData Central, and Open Food Facts and immediately view its full **FDA Nutrition Facts label** and **Macro Breakdown** for any quantity/unit—without adding anything to a recipe.
-- Includes optional one-click **Log to Today** and **Add to Recipe** buttons if you decide to use the item.
+- Includes optional one-click **Log to Today** and **Add to Recipe** buttons if you decide to use the item, plus inline **Edit** buttons on **Local** and **Custom** ingredients (with persisted local overrides and one-click **Reset to Default** for built-in foods).
 
 ### 📚 Recipe Library & Auto-Saved Drafts
 - **Save & Organize Recipes:** Store your favorite recipes in `localStorage` with categories (`Chili`, `Stew`, `Soup`, `Meal Prep`, `Other`), optional cooking notes, servings, and optional cooked pot weight.
-- **Full Library Management:** Open the **Recipe Library** drawer from the header to search by recipe name, notes, or ingredient, filter by category, load into the editor, update in place, save variations as a copy, duplicate, or delete.
+- **Full Library Management:** Open the **Recipe Library** drawer from the header to search by recipe name, notes, or ingredient, filter by category, load into the editor, update in place, save variations as a copy, duplicate, or delete. You can also delete saved recipes directly from the **Saved Recipes** card on the Daily Log dashboard or while editing a saved recipe in the Recipe Builder.
 - **Auto-Saved Working Draft:** Your active recipe and ingredients are automatically saved in `localStorage`, so refreshing the page won't wipe out work in progress.
 - **JSON Backup & Transfer:** Export and import both your **saved recipes** and **saved custom ingredients** in a single `.json` file from the Recipe Library drawer.
 
@@ -35,7 +35,7 @@ SlopStats is a lightweight, single-file web app for combining recipe ingredients
 
 ### 🏷️ Custom Ingredients & AI Label Scanner
 - **Standalone Custom Ingredient Logging:** Click **Custom Ingredient** in the top pane to enter or AI-scan/paste a nutrition label and log a standalone item directly to your Daily Log—without needing to add it to a recipe—with optional saving to **My Custom Ingredients** for one-click reuse.
-- **Reusable Saved Custom Ingredients:** Add custom ingredients with full nutrient control and automatically save them to `localStorage` to one-click log, add to recipes, edit, or remove anytime.
+- **Reusable Saved Custom Ingredients:** Add custom ingredients with full nutrient control and save them to `localStorage` to one-click log, add to recipes, edit in place (including renaming and updating macros/serving size), or remove anytime—from both the top-pane **Custom Ingredient** modal and the Recipe Builder.
 - **Nutrition Facts Label Scanner:** Upload a photo, drag & drop, snap a picture, or **paste directly from your clipboard** (`⌘V` / `Ctrl+V` or the **Paste Image** button).
 - **Expandable Label Preview:** Click the thumbnail or **View full image** to inspect the label full-size while entering or verifying nutrition values.
 - **Gemini Vision Auto-Fill:** When a Gemini API key is configured in Settings, the scanner compresses oversized screenshots, reads every row of the FDA label, and automatically falls back across available Gemini Flash models with timeout and cancel support.
@@ -102,6 +102,7 @@ Click the **Settings (Gear Icon)** in the top-right header to configure optional
 All user data stays locally in your browser's `localStorage` (no account or external database required):
 - `slopstats-recipe-library` — saved recipes
 - `slopstats-custom-ingredients` — saved reusable custom ingredients
+- `slopstats-local-food-overrides` — custom edits to built-in local foods
 - `slopstats-current-draft` — auto-saved active recipe editor state
 - `slopstats-ai-unit-weights` — cached AI culinary weight conversions
 - `slopstats-usda-api-key` / `slopstats-gemini-api-key` — your personal API keys
